@@ -42,6 +42,7 @@ function RootStack({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="check/[id]" options={{ title: 'Scam check' }} />
         <Stack.Screen name="story/[category]" options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="saved" options={{ title: 'Saved' }} />
+        <Stack.Screen name="server" options={{ title: '' }} />
       </Stack>
     </ThemeProvider>
   );

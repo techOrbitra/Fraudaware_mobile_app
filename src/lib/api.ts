@@ -1,14 +1,59 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 import type { Comment, Identifier, Post, Story, User, UserStats } from './types';
 
-/**
- * Backend base URL. Set EXPO_PUBLIC_API_URL in `.env` (e.g. http://192.168.1.10:4000 for a phone
- * on the same Wi-Fi, or your deployed API). Defaults to the Android emulator's alias for the PC.
- */
-export const API_URL = (
-  process.env.EXPO_PUBLIC_API_URL ?? (Platform.OS === 'android' ? 'http://10.0.2.2:4000' : 'http://localhost:4000')
-).replace(/\/$/, '');
+const clean = (u: string) => u.trim().replace(/\/+$/, '');
+
+/** The deployed API (Vercel). Override at build time with EXPO_PUBLIC_API_URL. */
+export const ONLINE_API_URL = clean(process.env.EXPO_PUBLIC_API_URL ?? 'https://fraud-aware-swart.vercel.app');
+/** The API running on your computer. On a real phone use the PC's Wi-Fi address, e.g. http://192.168.1.10:4000. */
+export const LOCAL_API_URL = clean(
+  process.env.EXPO_PUBLIC_LOCAL_API_URL ?? (Platform.OS === 'android' ? 'http://10.0.2.2:4000' : 'http://localhost:4000'),
+);
+
+export type ServerMode = 'auto' | 'online' | 'local';
+export type ServerSettings = { mode: ServerMode; online: string; local: string };
+const SETTINGS_KEY = 'fraudaware.server';
+
+let settings: ServerSettings = { mode: 'auto', online: ONLINE_API_URL, local: LOCAL_API_URL };
+let activeUrl = ONLINE_API_URL;
+
+const candidates = () =>
+  settings.mode === 'online' ? [settings.online] : settings.mode === 'local' ? [settings.local] : [settings.online, settings.local];
+
+const settingsReady: Promise<void> = AsyncStorage.getItem(SETTINGS_KEY)
+  .then((raw) => {
+    if (raw) settings = { ...settings, ...JSON.parse(raw) };
+    activeUrl = candidates()[0];
+  })
+  .catch(() => {});
+
+/** The server the app is talking to right now. */
+export const getApiUrl = () => activeUrl;
+export const getServerSettings = async () => {
+  await settingsReady;
+  return settings;
+};
+export async function saveServerSettings(next: ServerSettings) {
+  settings = { mode: next.mode, online: clean(next.online) || ONLINE_API_URL, local: clean(next.local) || LOCAL_API_URL };
+  activeUrl = candidates()[0];
+  await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+}
+
+/** Checks one server. Resolves true when its API answers. */
+export async function pingServer(base: string, timeoutMs = 8000): Promise<boolean> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${clean(base)}/api/health`, { signal: ctrl.signal });
+    return res.ok && (res.headers.get('content-type') ?? '').includes('json');
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 let authToken: string | null = null;
 export const setApiToken = (t: string | null) => {
@@ -18,7 +63,7 @@ export const setApiToken = (t: string | null) => {
 /** The server stores upload URLs with its own PUBLIC_URL (often localhost); point them at API_URL. */
 export function mediaUrl(url?: string | null): string | undefined {
   if (!url) return undefined;
-  return url.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/, API_URL);
+  return url.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/, activeUrl);
 }
 
 export class ApiError extends Error {
@@ -33,12 +78,23 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json', ...(init.headers as Record<string, string>) };
   if (authToken) headers.Authorization = `Bearer ${authToken}`;
   if (init.body && !(init.body instanceof FormData)) headers['Content-Type'] = 'application/json';
-  let res: Response;
-  try {
-    res = await fetch(`${API_URL}/api${path}`, { ...init, headers });
-  } catch {
-    throw new ApiError(`Can't reach FraudAware. Check your connection.`, 0);
+  await settingsReady;
+  const order = [activeUrl, ...candidates().filter((u) => u !== activeUrl)];
+  let res: Response | undefined;
+  for (const base of order) {
+    try {
+      const r = await fetch(`${base}/api${path}`, { ...init, headers });
+      // A crashed or missing deployment answers with a non-JSON error page: try the next server.
+      const down = r.status >= 500 && !(r.headers.get('content-type') ?? '').includes('json');
+      if (down && base !== order[order.length - 1]) continue;
+      activeUrl = base;
+      res = r;
+      break;
+    } catch {
+      // unreachable: try the next server
+    }
   }
+  if (!res) throw new ApiError(`Can't reach FraudAware. Check your connection or the server in Settings.`, 0);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(data.error ?? `Something went wrong (${res.status}).`, res.status);
   return data as T;

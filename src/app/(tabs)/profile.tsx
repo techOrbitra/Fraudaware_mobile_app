@@ -36,6 +36,7 @@ export default function Me() {
     sheet({
       options: [
         { label: 'Saved stories', onPress: () => router.push('/saved') },
+        { label: 'Server', onPress: () => router.push('/server') },
         { label: 'Call cyber helpline 1930', onPress: () => Linking.openURL('tel:1930') },
         { label: 'Open cybercrime.gov.in', onPress: () => Linking.openURL('https://cybercrime.gov.in') },
         {

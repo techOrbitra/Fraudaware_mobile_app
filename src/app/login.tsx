@@ -54,6 +54,7 @@ export default function Login() {
           <View style={[styles.line, { backgroundColor: t.border }]} />
         </View>
         <Button title="Create new account" variant="secondary" onPress={() => router.replace('/register')} />
+        <Button title="Server settings" variant="ghost" icon="cloud-outline" onPress={() => router.push('/server')} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
