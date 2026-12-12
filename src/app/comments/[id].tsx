@@ -7,10 +7,10 @@ import { Avatar, Empty, Loading } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { timeAgo } from '@/lib/format';
-import { Radius, useTheme } from '@/lib/theme';
+import { Brand, Font, Radius, useTheme } from '@/lib/theme';
 import type { Comment } from '@/lib/types';
 
-const QUICK = ['🙏', '⚠️', '😡', '😢', '👏', '🚩'];
+const QUICK = ['Stay safe 🙏', 'Thanks for sharing', 'Same happened to me', 'Call 1930'];
 
 export default function Comments() {
   const t = useTheme();
@@ -33,7 +33,7 @@ export default function Comments() {
       setComments((c) => [...(c ?? []), r.comment]);
       setBody('');
     } catch (e: any) {
-      Alert.alert('Could not post comment', e.message);
+      Alert.alert('Could not post reply', e.message);
     } finally {
       setSending(false);
     }
@@ -54,21 +54,21 @@ export default function Comments() {
                 <Avatar uri={item.author.avatar_url} name={item.author.username} size={34} />
               </Pressable>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: t.text, fontSize: 13 }}>
-                  <Text style={{ fontWeight: '700' }}>{item.author.username}</Text>
+                <Text style={{ color: t.text, fontSize: 13, fontFamily: Font.body }}>
+                  <Text style={{ fontFamily: Font.bodyBold }}>{item.author.username}</Text>
                   <Text style={{ color: t.textMuted }}>  {timeAgo(item.created_at)}</Text>
                 </Text>
-                <Text style={{ color: t.text, fontSize: 14, lineHeight: 19, marginTop: 2 }}>{item.body}</Text>
+                <Text style={{ color: t.text, fontSize: 15, lineHeight: 21, marginTop: 2, fontFamily: Font.body }}>{item.body}</Text>
               </View>
             </View>
           )}
-          ListEmptyComponent={<Empty icon="chatbubbles-outline" title="No comments yet" body="Share advice or support for the person who posted." />}
+          ListEmptyComponent={<Empty icon="chatbubbles-outline" title="No replies yet" body="Share advice or kind words for the person who posted." />}
         />
       )}
       <View style={[styles.quick, { borderTopColor: t.border }]}>
         {QUICK.map((e) => (
-          <Pressable key={e} onPress={() => setBody((b) => b + e)} hitSlop={6}>
-            <Text style={{ fontSize: 24 }}>{e}</Text>
+          <Pressable key={e} onPress={() => setBody((b) => (b ? b + ' ' : '') + e)} hitSlop={6}>
+            <Text style={{ fontSize: 13, color: Brand.ink, fontFamily: Font.bodyMedium, backgroundColor: Brand.sky, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, overflow: 'hidden' }}>{e}</Text>
           </Pressable>
         ))}
       </View>
@@ -78,15 +78,15 @@ export default function Comments() {
           <TextInput
             value={body}
             onChangeText={setBody}
-            placeholder={user ? 'Add a comment…' : 'Log in to comment'}
+            placeholder={user ? 'Write a reply…' : 'Log in to reply'}
             placeholderTextColor={t.textMuted}
-            style={{ flex: 1, color: t.text, fontSize: 15, maxHeight: 100, paddingVertical: 8 }}
+            style={{ flex: 1, color: t.text, fontSize: 15, maxHeight: 100, paddingVertical: 10, fontFamily: Font.body }}
             multiline
             onFocus={() => !user && requireAuth()}
           />
           {body.trim().length > 0 && (
             <Pressable onPress={send} disabled={sending}>
-              <Text style={{ color: '#3897F0', fontWeight: '700', opacity: sending ? 0.5 : 1 }}>Post</Text>
+              <Text style={{ color: Brand.coralDeep, fontFamily: Font.bodyBold, opacity: sending ? 0.5 : 1 }}>Post</Text>
             </Pressable>
           )}
         </View>
@@ -97,7 +97,7 @@ export default function Comments() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
-  quick: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth },
   composer: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 4 },
-  input: { flex: 1, flexDirection: 'row', alignItems: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: Radius.xl, paddingHorizontal: 14, gap: 8 },
+  input: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderWidth: 1.5, borderRadius: Radius.xl, paddingHorizontal: 14, gap: 8 },
 });

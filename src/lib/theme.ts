@@ -1,8 +1,12 @@
-import { useColorScheme } from 'react-native';
-
-/** FraudAware brand colours (see Fraud_Aware/brand/tokens.css). */
+/**
+ * FraudAware design system: "Raise the flag".
+ * Soft and bright, built from Fraud_Aware/brand/brand.md:
+ * white cards on a sky ground, navy words, coral as the one bright colour.
+ * The brand forbids dark backgrounds, so the app is light only.
+ */
 export const Brand = {
   ink: '#2B3467',
+  mute: '#535C87',
   coral: '#FF7A66',
   coralDeep: '#C93838',
   sky: '#DDF0FD',
@@ -11,53 +15,56 @@ export const Brand = {
   mint: '#DBF5E6',
   leaf: '#1B7350',
   berry: '#B0214F',
-  /** Story-ring gradient: the coral flag fading into deep coral and berry. */
-  ring: ['#FFB36B', '#FF7A66', '#E0457B', '#B0214F'] as const,
+  white: '#FFFFFF',
 };
 
-const light = {
-  bg: '#FFFFFF',
-  surface: '#F4F5F7',
-  surface2: '#EBEDF0',
-  text: '#0C0F1A',
-  textMuted: '#6B7080',
-  border: '#E3E5EA',
-  hairline: 'rgba(0,0,0,0.08)',
-  primary: '#C93838',
+const palette = {
+  /** App ground: a paler sky so white cards lift off it. */
+  bg: '#EEF7FE',
+  card: Brand.white,
+  surface: '#F5F9FD',
+  surface2: '#E6F1FB',
+  text: Brand.ink,
+  textMuted: Brand.mute,
+  border: '#D6E6F5',
+  primary: Brand.coralDeep,
   accent: Brand.coral,
-  link: '#2B3467',
+  link: Brand.coralDeep,
   danger: Brand.berry,
   safe: Brand.leaf,
   softSafe: Brand.mint,
   softWarn: Brand.butter,
   softDanger: Brand.blush,
-  overlay: 'rgba(0,0,0,0.45)',
+  overlay: 'rgba(43,52,103,0.35)',
 };
 
-const dark: typeof light = {
-  bg: '#000000',
-  surface: '#121318',
-  surface2: '#1C1E25',
-  text: '#F5F6F8',
-  textMuted: '#9A9FAD',
-  border: '#262832',
-  hairline: 'rgba(255,255,255,0.10)',
-  primary: '#FF7A66',
-  accent: Brand.coral,
-  link: '#AFC2FF',
-  danger: '#FF5C8A',
-  safe: '#4CD394',
-  softSafe: '#0F2A1E',
-  softWarn: '#2E2812',
-  softDanger: '#331A16',
-  overlay: 'rgba(0,0,0,0.65)',
-};
+export type Palette = typeof palette;
 
-export type Palette = typeof light;
-
-export function useTheme(): Palette & { dark: boolean } {
-  const scheme = useColorScheme();
-  return scheme === 'dark' ? { ...dark, dark: true } : { ...light, dark: false };
+export function useTheme(): Palette {
+  return palette;
 }
 
-export const Radius = { sm: 8, md: 12, lg: 18, xl: 24, pill: 999 };
+export const Radius = { sm: 10, md: 14, lg: 20, xl: 26, pill: 999 };
+
+export const Font = {
+  head: 'Baloo2_800ExtraBold',
+  headSemi: 'Baloo2_700Bold',
+  body: 'Hind_400Regular',
+  bodyMedium: 'Hind_500Medium',
+  bodyBold: 'Hind_700Bold',
+};
+
+/** Soft tints used to tell scam types apart, cycling through the brand's pastels. */
+export const Tints = [Brand.sky, Brand.blush, Brand.butter, Brand.mint];
+
+/** Gentle card lift, never a heavy shadow. */
+export const Lift = {
+  shadowColor: '#2B3467',
+  shadowOpacity: 0.07,
+  shadowRadius: 14,
+  shadowOffset: { width: 0, height: 6 },
+  elevation: 2,
+};
+
+/** Bottom space screens leave so content can scroll above the floating tab bar. */
+export const TAB_SPACE = 120;

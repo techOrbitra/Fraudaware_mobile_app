@@ -7,7 +7,7 @@ import { PostCard } from '@/components/post-card';
 import { Empty, Loading } from '@/components/ui';
 import { api } from '@/lib/api';
 import { category, IDENTIFIER_LABELS, rupees, timeAgo } from '@/lib/format';
-import { Brand, Radius, useTheme } from '@/lib/theme';
+import { Brand, Font, Radius, useTheme } from '@/lib/theme';
 import type { Identifier, Post } from '@/lib/types';
 
 export default function CheckScreen() {
@@ -44,7 +44,7 @@ export default function CheckScreen() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {i.categories.map((c) => (
             <View key={c} style={styles.tag}>
-              <Text style={{ color: '#fff', fontSize: 12, fontWeight: '600' }}>{category(c).emoji} {category(c).short}</Text>
+              <Text style={{ color: '#fff', fontSize: 12, fontFamily: Font.bodyBold }}>{category(c).emoji} {category(c).short}</Text>
             </View>
           ))}
         </View>
@@ -66,17 +66,17 @@ export default function CheckScreen() {
 function Stat({ n, label }: { n: string; label: string }) {
   return (
     <View>
-      <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800' }}>{n}</Text>
-      <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12 }}>{label}</Text>
+      <Text style={{ color: '#fff', fontSize: 26, fontFamily: Font.head }}>{n}</Text>
+      <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, fontFamily: Font.body }}>{label}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { margin: 12, padding: 18, borderRadius: Radius.xl, gap: 10 },
-  kicker: { color: '#fff', fontWeight: '700', fontSize: 13 },
-  value: { color: '#fff', fontWeight: '800', fontSize: 24 },
+  card: { margin: 16, padding: 20, borderRadius: Radius.xl, gap: 10 },
+  kicker: { color: '#fff', fontFamily: Font.bodyBold, fontSize: 13 },
+  value: { color: '#fff', fontFamily: Font.head, fontSize: 28, lineHeight: 34 },
   stats: { flexDirection: 'row', gap: 28 },
-  meta: { color: 'rgba(255,255,255,0.85)', fontSize: 12 },
+  meta: { color: 'rgba(255,255,255,0.9)', fontSize: 13, fontFamily: Font.body },
   tag: { backgroundColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.pill },
 });

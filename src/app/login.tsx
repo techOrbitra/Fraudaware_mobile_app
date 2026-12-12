@@ -6,7 +6,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { Button, Field } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { useTheme } from '@/lib/theme';
+import { Font, useTheme } from '@/lib/theme';
 
 export default function Login() {
   const t = useTheme();
@@ -35,22 +35,22 @@ export default function Login() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
-        <Image source={t.dark ? require('@/assets/images/logo-on-dark.png') : require('@/assets/images/logo-on-light.png')} style={styles.logo} contentFit="contain" />
-        <Text style={{ color: t.textMuted, textAlign: 'center', fontSize: 15, marginBottom: 18 }}>
-          Real scam stories, shared so you never become the next one.
+        <Image source={require('@/assets/images/logo-on-light.png')} style={styles.logo} contentFit="contain" />
+        <Text style={{ color: t.textMuted, textAlign: 'center', fontSize: 16, lineHeight: 22, marginBottom: 18, fontFamily: Font.body }}>
+          Real scam stories, shared so you can spot the next one in time.
         </Text>
         <Field placeholder="User ID or email" value={identifier} onChangeText={setIdentifier} autoCapitalize="none" autoCorrect={false} autoComplete="username" textContentType="username" />
         <View>
           <Field placeholder="Password" value={password} onChangeText={setPassword} secureTextEntry={!show} autoComplete="password" textContentType="password" onSubmitEditing={submit} />
           <Pressable onPress={() => setShow(!show)} style={styles.show} hitSlop={8}>
-            <Text style={{ color: t.text, fontWeight: '600' }}>{show ? 'Hide' : 'Show'}</Text>
+            <Text style={{ color: t.link, fontFamily: Font.bodyBold }}>{show ? 'Hide' : 'Show'}</Text>
           </Pressable>
         </View>
-        {error && <Text style={{ color: t.danger, textAlign: 'center' }}>{error}</Text>}
+        {error && <Text style={{ color: t.danger, textAlign: 'center', fontFamily: Font.bodyMedium }}>{error}</Text>}
         <Button title="Log in" onPress={submit} loading={loading} disabled={!identifier || password.length < 1} style={{ marginTop: 6 }} />
         <View style={styles.or}>
           <View style={[styles.line, { backgroundColor: t.border }]} />
-          <Text style={{ color: t.textMuted, fontWeight: '600', fontSize: 13 }}>OR</Text>
+          <Text style={{ color: t.textMuted, fontFamily: Font.bodyBold, fontSize: 13 }}>OR</Text>
           <View style={[styles.line, { backgroundColor: t.border }]} />
         </View>
         <Button title="Create new account" variant="secondary" onPress={() => router.replace('/register')} />
@@ -61,7 +61,7 @@ export default function Login() {
 
 const styles = StyleSheet.create({
   wrap: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 12 },
-  logo: { width: 220, height: 70, alignSelf: 'center', marginBottom: 4 },
+  logo: { width: 240, height: 56, alignSelf: 'center', marginBottom: 4 },
   show: { position: 'absolute', right: 14, top: 0, bottom: 0, justifyContent: 'center' },
   or: { flexDirection: 'row', alignItems: 'center', gap: 14, marginVertical: 10 },
   line: { flex: 1, height: StyleSheet.hairlineWidth },

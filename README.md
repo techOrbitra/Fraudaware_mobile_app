@@ -1,18 +1,28 @@
 # FraudAware Mobile
 
-The FraudAware app for **Android** (first) and **iOS**: real scam stories shared by the community, in an Instagram-style app. One codebase built with **Expo SDK 58 (React Native 0.88, TypeScript, Expo Router)**. It talks to the same Node API as the website (`Fraud_Aware/backend`).
+The FraudAware app for **Android** (first) and **iOS**: real scam stories shared by the community so others can spot scams in time. One codebase built with **Expo SDK 58 (React Native 0.88, TypeScript, Expo Router)**. It talks to the same Node API as the website (`Fraud_Aware/backend`).
+
+## Design: "Raise the flag"
+
+The look comes from the brand sheet (`Fraud_Aware/brand/brand.md`), not from any other app:
+
+- Soft and bright, light only: white rounded cards on a sky ground, navy words, coral as the one bright colour. No dark backgrounds (brand rule).
+- Fonts: **Baloo 2** for headlines, **Hind** for reading text (both support Hindi).
+- Floating pill navigation with labels, and a raised coral flag button in the middle to share a story.
+- Story cards (category pill, headline, excerpt, evidence pictures inside the card) with labelled actions: Helpful, Me too, Reply.
+- Rounded-square avatars, bento-style tiles, segmented controls, step-by-step forms.
 
 ## Screens
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | Feed of stories with story rings on top (awareness alerts + trending scam types), double-tap to mark helpful, carousel photos, voice notes, "Me too", repost, save, share. Amplified posts are mixed in at slots 2, 6 and 10 like the web. |
-| **Search** | Search stories and **check a number, UPI ID, email or link** against community reports. Category chips and an Explore-style 3-column grid. |
-| **+ New story** | Screenshots/videos (up to 6), heading, what happened, **voice note** recording, scammer's details, money lost. Warns while typing if it sees card / Aadhaar / PAN / OTP. |
-| **Alerts** | Moderator alerts grouped like Instagram's activity screen, plus a one-tap call to the 1930 helpline. |
-| **Profile** | Avatar with ring, counters, badges (spotted, flagged, me too, replies), grid of stories and reposts, saved, log out. |
+| **Stories** | Greeting, latest moderator warning, **Scam radar** tiles for trending scam types, then story cards sorted by Latest or Most helpful. Boosted stories are mixed in at slots 2, 6 and 10 like the web. |
+| **Check** | "Is this a scam?": paste a number, UPI ID, email or link and see community reports. Most reported this month, and a bento grid of the 19 scam types. |
+| **Flag (centre)** | Share a story in three steps: what happened (or record a voice story), add proof (screenshots/videos), flag the scammer (number, UPI ID, link, money lost). Warns while typing if it sees card / Aadhaar / PAN / OTP. |
+| **Warnings** | Moderator warnings with a severity strip, plus a one-tap call to the 1930 helpline. |
+| **Me** | Profile card, impact tiles (helpful, me too, scammers flagged, scams spotted), stories and reposts, saved, settings, log out. |
 
-Also: full-screen **story viewer** per scam type (progress bars, tap left/right, hold to pause), story details, comments sheet, other users' profiles, scam-check page per identifier, sign in / sign up. Light and dark mode follow the phone setting.
+Also: **scam lessons** per scam type (step-by-step cards with red flags, channels, reported numbers, what to do), story details, replies sheet, other members' pages, a scam-check page per number/UPI ID, sign in and sign up.
 
 ## Setup
 

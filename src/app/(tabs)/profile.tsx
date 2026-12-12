@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Alert, Linking, Share, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,9 +6,9 @@ import { ProfileButton, ProfileView } from '@/components/profile-view';
 import { useSheet } from '@/components/sheet';
 import { Button, Empty, IconButton } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { useTheme } from '@/lib/theme';
+import { Brand, Font, TAB_SPACE, useTheme } from '@/lib/theme';
 
-export default function Profile() {
+export default function Me() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const sheet = useSheet();
@@ -19,9 +18,9 @@ export default function Profile() {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top, justifyContent: 'center' }}>
         <Empty
-          icon="person-circle-outline"
-          title="Your FraudAware profile"
-          body="Sign in to share stories, save warnings and help others spot scams."
+          icon="happy-outline"
+          title="Join FraudAware"
+          body="Share stories, save warnings and see how many people your stories helped."
           action={
             <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 8 }}>
               <Button title="Sign in" onPress={() => router.push('/login')} />
@@ -36,8 +35,8 @@ export default function Profile() {
   const menu = () =>
     sheet({
       options: [
-        { label: 'Saved', onPress: () => router.push('/saved') },
-        { label: 'Report a fraud to police (1930)', onPress: () => Linking.openURL('tel:1930') },
+        { label: 'Saved stories', onPress: () => router.push('/saved') },
+        { label: 'Call cyber helpline 1930', onPress: () => Linking.openURL('tel:1930') },
         { label: 'Open cybercrime.gov.in', onPress: () => Linking.openURL('https://cybercrime.gov.in') },
         {
           label: 'Log out',
@@ -49,28 +48,23 @@ export default function Profile() {
 
   const topBar = (
     <View style={styles.bar}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        <Ionicons name="lock-closed-outline" size={16} color={t.text} />
-        <Text style={{ color: t.text, fontSize: 22, fontWeight: '800' }}>{user.username}</Text>
-      </View>
-      <View style={{ flexDirection: 'row', gap: 18 }}>
-        <IconButton name="add-circle-outline" label="New story" onPress={() => router.push('/create')} />
-        <IconButton name="menu" label="Menu" onPress={menu} />
-      </View>
+      <Text style={{ color: Brand.ink, fontFamily: Font.head, fontSize: 30 }}>Me</Text>
+      <IconButton name="settings-outline" label="Settings" onPress={menu} />
     </View>
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
+    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 6 }}>
       <ProfileView
         key={user.username}
         username={user.username}
         topBar={topBar}
+        bottomSpace={TAB_SPACE}
+        isMe
         actions={
           <>
             <ProfileButton title="Saved" icon="bookmark-outline" onPress={() => router.push('/saved')} />
-            <ProfileButton title="Share profile" onPress={() => Share.share({ message: `Follow ${user.username} on FraudAware to learn how to spot scams.` })} />
-            <ProfileButton icon="person-add-outline" onPress={() => Share.share({ message: 'Join me on FraudAware: real scam stories that help you stay safe.' })} />
+            <ProfileButton title="Invite" icon="person-add-outline" onPress={() => Share.share({ message: 'Join me on FraudAware: real scam stories that help you spot scams in time. Raise the flag.' })} />
           </>
         }
       />
@@ -79,5 +73,5 @@ export default function Profile() {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, height: 50 },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 12 },
 });

@@ -1,23 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { api } from '@/lib/api';
 import { compact } from '@/lib/format';
-import { Brand, useTheme } from '@/lib/theme';
+import { Brand, Font, Lift, Radius, Tints, useTheme } from '@/lib/theme';
 import type { Post, User, UserStats } from '@/lib/types';
 
-import { PostTile } from './post-card';
-import { Avatar, Empty, Loading, Ring } from './ui';
+import { PostRow } from './post-card';
+import { Avatar, Empty, Loading, Segmented } from './ui';
 
 type Tab = 'posts' | 'reposts';
 
-/** Instagram-style profile: avatar + counters, bio line, highlight-like badges and a 3-column grid. */
-export function ProfileView({ username, actions, topBar }: { username: string; actions?: ReactNode; topBar?: ReactNode }) {
+/** A member's page: who they are, how many people they helped, and their stories as a list. */
+export function ProfileView({ username, actions, topBar, bottomSpace = 40, isMe }: { username: string; actions?: ReactNode; topBar?: ReactNode; bottomSpace?: number; isMe?: boolean }) {
   const t = useTheme();
-  const { width } = useWindowDimensions();
-  const tile = (width - 2) / 3;
   const [user, setUser] = useState<User | null>(null);
   const [stats, setStats] = useState<UserStats | null>(null);
   const [tab, setTab] = useState<Tab>('posts');
@@ -29,8 +26,8 @@ export function ProfileView({ username, actions, topBar }: { username: string; a
 
   const load = useCallback(async () => {
     try {
-      setError(null);
       const [u, p, r] = await Promise.all([api.user(username), api.feed({ author: username, limit: 50 }), api.reposts(username)]);
+      setError(null);
       setUser(u.user);
       setStats(u.stats);
       setPosts(p.posts);
@@ -51,55 +48,52 @@ export function ProfileView({ username, actions, topBar }: { username: string; a
   if (error || !user || !stats) return <Empty icon="person-outline" title="Profile unavailable" body={error ?? undefined} />;
 
   const data = tab === 'posts' ? posts : reposts;
-  const badges = [
-    { icon: '🛡️', label: 'Spotted', value: stats.spotted },
-    { icon: '🚩', label: 'Flagged', value: stats.identifiers_reported },
-    { icon: '🙋', label: 'Me too', value: stats.metoo_received },
-    { icon: '💬', label: 'Replies', value: stats.replies_given },
+  const impact = [
+    { icon: 'thumbs-up' as const, value: stats.likes_received, label: 'found it helpful' },
+    { icon: 'hand-left' as const, value: stats.metoo_received, label: 'said “me too”' },
+    { icon: 'flag' as const, value: stats.identifiers_reported, label: 'scammers flagged' },
+    { icon: 'shield-checkmark' as const, value: stats.spotted, label: 'scams spotted in time' },
   ];
 
   const header = (
     <View>
       {topBar}
-      <View style={styles.head}>
-        <Ring size={92} seen={!posts.length}>
-          <Avatar uri={user.avatar_url} name={user.username} size={82} />
-        </Ring>
-        <View style={styles.counts}>
-          <Count n={stats.posts} label="stories" />
-          <Count n={stats.likes_received} label="helpful" />
-          <Count n={stats.reposts_received} label="reposts" />
-        </View>
-      </View>
-      <View style={{ paddingHorizontal: 16, gap: 2 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Text style={{ color: t.text, fontWeight: '700', fontSize: 15 }}>{user.username}</Text>
-          {user.role === 'admin' && <Ionicons name="checkmark-circle" size={15} color="#3897F0" />}
-        </View>
-        <Text style={{ color: t.textMuted, fontSize: 14 }}>
-          {user.role === 'admin' ? 'FraudAware moderator' : 'Fraud awareness member'}
-          {user.created_at ? ` · since ${new Date(user.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}` : ''}
-        </Text>
-      </View>
-      {actions && <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, marginTop: 14 }}>{actions}</View>}
-
-      <View style={styles.badges}>
-        {badges.map((b) => (
-          <View key={b.label} style={{ alignItems: 'center', gap: 6, width: 72 }}>
-            <View style={[styles.badge, { borderColor: t.border, backgroundColor: t.dark ? t.surface : Brand.sky }]}>
-              <Text style={{ fontSize: 24 }}>{b.icon}</Text>
+      <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border }, Lift]}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Avatar uri={user.avatar_url} name={user.username} size={72} />
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={{ color: Brand.ink, fontFamily: Font.head, fontSize: 24 }} numberOfLines={1}>{user.username}</Text>
+              {user.role === 'admin' && <Ionicons name="shield-checkmark" size={18} color={Brand.leaf} />}
             </View>
-            <Text style={{ color: t.text, fontSize: 12 }} numberOfLines={1}>{compact(b.value)} {b.label}</Text>
+            <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 14 }}>
+              {user.role === 'admin' ? 'FraudAware moderator' : 'Community member'}
+              {user.created_at ? ` since ${new Date(user.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}` : ''}
+            </Text>
+            <View style={[styles.flagCount, { backgroundColor: Brand.blush }]}>
+              <Ionicons name="flag" size={13} color={Brand.coralDeep} />
+              <Text style={{ color: Brand.coralDeep, fontFamily: Font.bodyBold, fontSize: 13 }}>
+                {stats.posts} {stats.posts === 1 ? 'flag raised' : 'flags raised'}
+              </Text>
+            </View>
+          </View>
+        </View>
+        {actions && <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>{actions}</View>}
+      </View>
+
+      <Text style={styles.sectionTitle}>{isMe ? 'Your impact' : 'Their impact'}</Text>
+      <View style={styles.impact}>
+        {impact.map((b, i) => (
+          <View key={b.label} style={[styles.tile, { backgroundColor: Tints[i % Tints.length] }]}>
+            <Ionicons name={b.icon} size={18} color={Brand.ink} />
+            <Text style={{ color: Brand.ink, fontFamily: Font.head, fontSize: 26, lineHeight: 30, marginTop: 6 }}>{compact(b.value)}</Text>
+            <Text style={{ color: Brand.ink, fontFamily: Font.bodyMedium, fontSize: 13, lineHeight: 16 }}>{b.label}</Text>
           </View>
         ))}
       </View>
 
-      <View style={[styles.tabs, { borderBottomColor: t.border }]}>
-        {(['posts', 'reposts'] as const).map((k) => (
-          <Pressable key={k} onPress={() => setTab(k)} style={[styles.tab, tab === k && { borderBottomColor: t.text, borderBottomWidth: 1.5 }]}>
-            <Ionicons name={k === 'posts' ? 'grid-outline' : 'repeat-outline'} size={24} color={tab === k ? t.text : t.textMuted} />
-          </Pressable>
-        ))}
+      <View style={{ paddingHorizontal: 16, marginTop: 20, marginBottom: 12 }}>
+        <Segmented options={[{ key: 'posts', label: `Stories ${posts.length}` }, { key: 'reposts', label: `Reposts ${reposts.length}` }]} value={tab} onChange={setTab} />
       </View>
     </View>
   );
@@ -107,52 +101,37 @@ export function ProfileView({ username, actions, topBar }: { username: string; a
   return (
     <FlatList
       data={data}
-      numColumns={3}
       keyExtractor={(p) => String(p.id)}
-      columnWrapperStyle={{ gap: 1 }}
-      contentContainerStyle={{ gap: 1, paddingBottom: 30 }}
-      renderItem={({ item }) => <PostTile post={item} size={tile} />}
+      contentContainerStyle={{ paddingBottom: bottomSpace }}
+      renderItem={({ item }) => <PostRow post={item} />}
       ListHeaderComponent={header}
       ListEmptyComponent={
         <Empty
-          icon={tab === 'posts' ? 'camera-outline' : 'repeat-outline'}
+          icon={tab === 'posts' ? 'flag-outline' : 'repeat-outline'}
           title={tab === 'posts' ? 'No stories yet' : 'No reposts yet'}
           body={tab === 'posts' ? 'Stories shared will show up here.' : 'Stories reposted to warn others will show up here.'}
         />
       }
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={t.textMuted} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={Brand.coral} colors={[Brand.coral]} />}
     />
-  );
-}
-
-function Count({ n, label }: { n: number; label: string }) {
-  const t = useTheme();
-  return (
-    <View style={{ alignItems: 'center', flex: 1 }}>
-      <Text style={{ color: t.text, fontWeight: '800', fontSize: 18 }}>{compact(n)}</Text>
-      <Text style={{ color: t.text, fontSize: 13 }}>{label}</Text>
-    </View>
   );
 }
 
 export function ProfileButton({ title, onPress, icon }: { title?: string; onPress: () => void; icon?: keyof typeof Ionicons.glyphMap }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.pbtn, { backgroundColor: t.surface2, opacity: pressed ? 0.7 : 1, flex: title ? 1 : 0, paddingHorizontal: title ? 0 : 10 }]}>
-      {icon && <Ionicons name={icon} size={16} color={t.text} />}
-      {title && <Text style={{ color: t.text, fontWeight: '600', fontSize: 14 }}>{title}</Text>}
+    <Pressable onPress={onPress} accessibilityLabel={title ?? 'More'} style={({ pressed }) => [styles.pbtn, { backgroundColor: t.surface2, opacity: pressed ? 0.7 : 1, flex: title ? 1 : 0, paddingHorizontal: title ? 0 : 14 }]}>
+      {icon && <Ionicons name={icon} size={17} color={t.text} />}
+      {title && <Text style={{ color: t.text, fontFamily: Font.bodyBold, fontSize: 14 }}>{title}</Text>}
     </Pressable>
   );
 }
 
-export const goToSaved = () => router.push('/saved');
-
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, gap: 16 },
-  counts: { flex: 1, flexDirection: 'row' },
-  badges: { flexDirection: 'row', justifyContent: 'space-around', paddingHorizontal: 8, paddingVertical: 18 },
-  badge: { width: 62, height: 62, borderRadius: 31, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: 10 },
-  pbtn: { height: 34, borderRadius: 8, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 },
+  card: { marginHorizontal: 16, padding: 18, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth },
+  flagCount: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', marginTop: 6, paddingHorizontal: 10, paddingVertical: 3, borderRadius: Radius.pill },
+  sectionTitle: { color: Brand.ink, fontFamily: Font.head, fontSize: 20, paddingHorizontal: 20, marginTop: 22, marginBottom: 10 },
+  impact: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, paddingHorizontal: 16 },
+  tile: { width: '48.5%', borderRadius: Radius.xl, padding: 14 },
+  pbtn: { height: 42, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 },
 });

@@ -1,23 +1,32 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { memo, useState } from 'react';
-import { Alert, Animated, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 
-import { api, mediaUrl } from '@/lib/api';
+import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { category, compact, IDENTIFIER_LABELS, rupees, timeAgo } from '@/lib/format';
-import { Brand, Radius, useTheme } from '@/lib/theme';
+import { Brand, Font, Lift, Radius, Tints, useTheme } from '@/lib/theme';
 import type { Post } from '@/lib/types';
 
-import { MediaCarousel, TextCard, VoicePlayer } from './media';
+import { MediaStrip, VoicePlayer } from './media';
 import { useSheet } from './sheet';
 import { Avatar } from './ui';
 
 type Counts = Pick<Post, 'liked' | 'saved' | 'reposted' | 'metoo' | 'like_count' | 'save_count' | 'repost_count' | 'metoo_count'>;
 
-export const PostCard = memo(function PostCard({ post, promoted, onDeleted }: { post: Post; promoted?: boolean; onDeleted?: (id: number) => void }) {
+const SEVERITY = {
+  critical: { tint: Brand.blush, color: Brand.berry, label: 'Urgent warning' },
+  warning: { tint: Brand.butter, color: '#8A5A00', label: 'Warning' },
+  info: { tint: Brand.sky, color: Brand.ink, label: 'Heads up' },
+};
+
+/**
+ * A story card: category and time on top, the headline in Baloo, an excerpt,
+ * evidence pictures inside the card, scammer details, then labelled actions.
+ */
+export const PostCard = memo(function PostCard({ post, promoted, full, onDeleted }: { post: Post; promoted?: boolean; full?: boolean; onDeleted?: (id: number) => void }) {
   const t = useTheme();
   const { user, requireAuth } = useAuth();
   const sheet = useSheet();
@@ -25,13 +34,12 @@ export const PostCard = memo(function PostCard({ post, promoted, onDeleted }: { 
     liked: post.liked, saved: post.saved, reposted: post.reposted, metoo: post.metoo,
     like_count: post.like_count, save_count: post.save_count, repost_count: post.repost_count, metoo_count: post.metoo_count,
   });
-  const [expanded, setExpanded] = useState(false);
-  const [heart] = useState(() => new Animated.Value(0));
   const cat = category(post.category);
   const voice = post.media?.find((m) => m.type === 'audio');
-  const hasVisual = post.media?.some((m) => m.type === 'image' || m.type === 'video');
   const lost = rupees(post.amount_lost);
   const isAlert = post.kind === 'alert';
+  const sev = SEVERITY[post.severity ?? 'info'] ?? SEVERITY.info;
+  const tint = Tints[post.id % Tints.length];
 
   const toggle = async (action: 'like' | 'save' | 'repost' | 'metoo') => {
     if (!requireAuth()) return;
@@ -49,38 +57,7 @@ export const PostCard = memo(function PostCard({ post, promoted, onDeleted }: { 
     }
   };
 
-  const doubleTapLike = () => {
-    heart.setValue(0);
-    Animated.sequence([
-      Animated.spring(heart, { toValue: 1, useNativeDriver: true, friction: 4 }),
-      Animated.delay(350),
-      Animated.timing(heart, { toValue: 0, duration: 200, useNativeDriver: true }),
-    ]).start();
-    if (!s.liked) toggle('like');
-  };
-
-  const share = () =>
-    Share.share({ message: `⚠️ ${post.title}\n\nRead this scam experience on FraudAware before it happens to you.` });
-
-  const more = () => {
-    const mine = user && (user.id === post.user_id || user.role === 'admin');
-    sheet({
-      options: [
-        ...(mine
-          ? [{
-            label: 'Delete', destructive: true, onPress: () =>
-              Alert.alert('Delete this story?', 'This cannot be undone.', [
-                { text: 'Cancel', style: 'cancel' },
-                { text: 'Delete', style: 'destructive', onPress: async () => { await api.deletePost(post.id); onDeleted?.(post.id); } },
-              ]),
-          }]
-          : [{ label: 'Report', destructive: true, onPress: report }]),
-        { label: s.saved ? 'Remove from saved' : 'Save', onPress: () => toggle('save') },
-        { label: 'Share', onPress: share },
-        { label: 'Go to story', onPress: () => router.push(`/post/${post.id}`) },
-      ],
-    });
-  };
+  const share = () => Share.share({ message: `${post.title}\n\nRead this on FraudAware before it happens to you. Raise the flag.` });
 
   const report = () => {
     if (!requireAuth()) return;
@@ -97,150 +74,160 @@ export const PostCard = memo(function PostCard({ post, promoted, onDeleted }: { 
     });
   };
 
-  const openPost = () => router.push(`/post/${post.id}`);
-  const caption = post.summary ?? '';
-  const long = caption.length > 120;
+  const more = () => {
+    const mine = user && (user.id === post.user_id || user.role === 'admin');
+    sheet({
+      options: [
+        { label: s.reposted ? 'Undo repost' : 'Repost to warn others', onPress: () => toggle('repost') },
+        { label: 'Share outside the app', onPress: share },
+        mine
+          ? {
+            label: 'Delete story', destructive: true, onPress: () =>
+              Alert.alert('Delete this story?', 'This cannot be undone.', [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Delete', style: 'destructive', onPress: async () => { await api.deletePost(post.id); onDeleted?.(post.id); } },
+              ]),
+          }
+          : { label: 'Report story', destructive: true, onPress: report },
+      ],
+    });
+  };
+
+  const open = () => !full && router.push(`/post/${post.id}`);
 
   return (
-    <View style={{ backgroundColor: t.bg, paddingBottom: 14 }}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={() => router.push(`/user/${post.author.username}`)} style={styles.author}>
-          <Avatar uri={post.author.avatar_url} name={post.author.username} size={34} />
-          <View style={{ flex: 1 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Text style={{ color: t.text, fontWeight: '700', fontSize: 14 }}>{post.author.username}</Text>
-              {post.author.role === 'admin' && <Ionicons name="checkmark-circle" size={14} color="#3897F0" />}
-              <Text style={{ color: t.textMuted, fontSize: 14 }}>· {timeAgo(post.created_at)}</Text>
-            </View>
-            <Text style={{ color: t.textMuted, fontSize: 12 }} numberOfLines={1}>
-              {promoted || post.amplified_until ? 'Amplified · ' : ''}{isAlert ? 'Awareness alert' : `${cat.emoji} ${cat.label}`}
-            </Text>
+    <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border }, Lift]}>
+      {/* Top line: what kind of scam, and when */}
+      <View style={styles.top}>
+        {isAlert ? (
+          <View style={[styles.tag, { backgroundColor: sev.tint }]}>
+            <Ionicons name="megaphone" size={13} color={sev.color} />
+            <Text style={[styles.tagText, { color: sev.color }]}>{sev.label}</Text>
           </View>
-        </Pressable>
-        <Pressable onPress={more} hitSlop={12} accessibilityLabel="More options">
-          <Ionicons name="ellipsis-horizontal" size={20} color={t.text} />
-        </Pressable>
-      </View>
-
-      {/* Media */}
-      <View>
-        {hasVisual ? <MediaCarousel media={post.media} onDoubleTap={doubleTapLike} /> : <TextCard post={post} onDoubleTap={doubleTapLike} />}
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center, { opacity: heart, transform: [{ scale: heart.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }]}>
-          <Ionicons name="heart" size={110} color="#fff" style={{ textShadowColor: 'rgba(0,0,0,0.25)', textShadowRadius: 12 }} />
-        </Animated.View>
-        {lost && (
-          <View style={[styles.lost, { backgroundColor: Brand.berry }]}>
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>Lost {lost}</Text>
+        ) : (
+          <View style={[styles.tag, { backgroundColor: tint }]}>
+            <Text style={{ fontSize: 13 }}>{cat.emoji}</Text>
+            <Text style={[styles.tagText, { color: Brand.ink }]}>{cat.short}</Text>
           </View>
         )}
+        {(promoted || post.amplified_until) && (
+          <View style={[styles.tag, { backgroundColor: Brand.butter }]}>
+            <Ionicons name="trending-up" size={13} color={Brand.ink} />
+            <Text style={[styles.tagText, { color: Brand.ink }]}>Boosted</Text>
+          </View>
+        )}
+        <View style={{ flex: 1 }} />
+        <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 13 }}>{timeAgo(post.created_at)} ago</Text>
+        <Pressable onPress={more} hitSlop={12} accessibilityLabel="Story options">
+          <Ionicons name="ellipsis-vertical" size={18} color={t.textMuted} />
+        </Pressable>
       </View>
-      {voice && <VoicePlayer media={voice} />}
 
-      {/* Actions */}
-      <View style={styles.actions}>
-        <View style={styles.actionGroup}>
-          <Action icon={s.liked ? 'heart' : 'heart-outline'} color={s.liked ? '#FF3040' : undefined} count={s.like_count} onPress={() => toggle('like')} label="Helpful" />
-          <Action icon="chatbubble-outline" count={post.comment_count} onPress={() => router.push(`/comments/${post.id}`)} label="Comments" />
-          <Action icon={s.reposted ? 'repeat' : 'repeat-outline'} color={s.reposted ? Brand.leaf : undefined} count={s.repost_count} onPress={() => toggle('repost')} label="Repost" />
-          <Action icon="paper-plane-outline" onPress={share} label="Share" />
+      {/* Headline and excerpt */}
+      <Pressable onPress={open}>
+        <Text style={styles.title}>{post.title}</Text>
+        <Text style={[styles.summary, { color: t.textMuted }]} numberOfLines={full ? undefined : 3}>{post.summary}</Text>
+      </Pressable>
+
+      {lost && (
+        <View style={[styles.lost, { backgroundColor: Brand.blush }]}>
+          <Ionicons name="trending-down" size={15} color={Brand.berry} />
+          <Text style={{ color: Brand.berry, fontFamily: Font.bodyBold, fontSize: 14 }}>{lost} lost</Text>
         </View>
-        <Action icon={s.saved ? 'bookmark' : 'bookmark-outline'} onPress={() => toggle('save')} label="Save" />
-      </View>
-
-      {/* Me too */}
-      {!isAlert && (
-        <Pressable onPress={() => toggle('metoo')} style={[styles.metoo, { backgroundColor: s.metoo ? Brand.blush : t.surface }]}>
-          <Text style={{ fontSize: 13 }}>🙋</Text>
-          <Text style={{ color: s.metoo ? Brand.ink : t.text, fontWeight: '600', fontSize: 13 }}>
-            {s.metoo ? 'This happened to me too' : 'Me too'}{s.metoo_count ? ` · ${compact(s.metoo_count)}` : ''}
-          </Text>
-        </Pressable>
       )}
 
-      {/* Caption */}
-      {hasVisual ? (
-        <Pressable onPress={() => (long && !expanded ? setExpanded(true) : openPost())} style={{ paddingHorizontal: 14, marginTop: 8 }}>
-          <Text style={{ color: t.text, fontSize: 14, lineHeight: 19 }} numberOfLines={expanded ? undefined : 2}>
-            <Text style={{ fontWeight: '700' }}>{post.author.username} </Text>
-            <Text style={{ fontWeight: '600' }}>{post.title}. </Text>
-            {caption}
-          </Text>
-          {long && !expanded && <Text style={{ color: t.textMuted, marginTop: 2 }}>more</Text>}
-        </Pressable>
-      ) : (
-        <Pressable onPress={openPost} style={{ paddingHorizontal: 14, marginTop: 8 }}>
-          <Text style={{ color: t.textMuted, fontSize: 14 }}>Read the full story</Text>
-        </Pressable>
-      )}
+      {voice && <VoicePlayer media={voice} />}
+      <MediaStrip media={post.media ?? []} />
 
       {!!post.identifiers?.length && (
-        <View style={styles.idRow}>
-          {post.identifiers.slice(0, 3).map((i) => (
-            <Pressable key={i.id} onPress={() => router.push(`/check/${i.id}`)} style={[styles.idChip, { backgroundColor: t.softDanger }]}>
-              <Ionicons name="flag" size={11} color={t.danger} />
-              <Text style={{ color: t.text, fontSize: 12 }} numberOfLines={1}>
-                <Text style={{ fontWeight: '700' }}>{IDENTIFIER_LABELS[i.type] ?? i.type}</Text> {i.display}
+        <View style={styles.ids}>
+          {post.identifiers.slice(0, full ? 10 : 3).map((i) => (
+            <Pressable key={i.id} onPress={() => router.push(`/check/${i.id}`)} style={[styles.idChip, { borderColor: Brand.coral }]}>
+              <Ionicons name="flag" size={12} color={Brand.coralDeep} />
+              <Text style={{ color: t.text, fontFamily: Font.body, fontSize: 13 }} numberOfLines={1}>
+                <Text style={{ fontFamily: Font.bodyBold }}>{IDENTIFIER_LABELS[i.type] ?? i.type}</Text> {i.display}
               </Text>
             </Pressable>
           ))}
         </View>
       )}
 
-      {post.comment_count > 0 && (
-        <Pressable onPress={() => router.push(`/comments/${post.id}`)} style={{ paddingHorizontal: 14, marginTop: 6 }}>
-          <Text style={{ color: t.textMuted, fontSize: 14 }}>View all {post.comment_count} comments</Text>
+      {/* Who shared it */}
+      <Pressable onPress={() => router.push(`/user/${post.author.username}`)} style={styles.author}>
+        <Avatar uri={post.author.avatar_url} name={post.author.username} size={26} />
+        <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 13 }}>
+          Shared by <Text style={{ color: t.text, fontFamily: Font.bodyBold }}>{post.author.username}</Text>
+        </Text>
+        {post.author.role === 'admin' && <Ionicons name="shield-checkmark" size={14} color={Brand.leaf} />}
+      </Pressable>
+
+      {/* Actions with words, not just icons */}
+      <View style={[styles.actions, { borderTopColor: t.border }]}>
+        <Action icon={s.liked ? 'thumbs-up' : 'thumbs-up-outline'} label="Helpful" count={s.like_count} active={s.liked} onPress={() => toggle('like')} />
+        {!isAlert && <Action icon={s.metoo ? 'hand-left' : 'hand-left-outline'} label="Me too" count={s.metoo_count} active={s.metoo} onPress={() => toggle('metoo')} />}
+        <Action icon="chatbubble-ellipses-outline" label="Reply" count={post.comment_count} onPress={() => router.push(`/comments/${post.id}`)} />
+        <View style={{ flex: 1 }} />
+        <Pressable onPress={() => toggle('save')} hitSlop={10} accessibilityLabel={s.saved ? 'Remove from saved' : 'Save'} style={styles.iconBtn}>
+          <Ionicons name={s.saved ? 'bookmark' : 'bookmark-outline'} size={20} color={s.saved ? Brand.coralDeep : t.textMuted} />
         </Pressable>
-      )}
+        <Pressable onPress={share} hitSlop={10} accessibilityLabel="Share" style={styles.iconBtn}>
+          <Ionicons name="share-social-outline" size={20} color={t.textMuted} />
+        </Pressable>
+      </View>
     </View>
   );
 });
 
-function Action({ icon, onPress, count, color, label }: { icon: keyof typeof Ionicons.glyphMap; onPress: () => void; count?: number; color?: string; label: string }) {
+function Action({ icon, label, onPress, count, active }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; count?: number; active?: boolean }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} hitSlop={8} accessibilityLabel={label} style={({ pressed }) => [styles.action, { opacity: pressed ? 0.5 : 1 }]}>
-      <Ionicons name={icon} size={26} color={color ?? t.text} />
-      {!!count && <Text style={{ color: t.text, fontWeight: '600', fontSize: 14 }}>{compact(count)}</Text>}
+    <Pressable
+      onPress={onPress}
+      accessibilityLabel={label}
+      style={({ pressed }) => [styles.action, { backgroundColor: active ? Brand.sky : 'transparent', opacity: pressed ? 0.6 : 1 }]}>
+      <Ionicons name={icon} size={17} color={active ? Brand.ink : t.textMuted} />
+      <Text style={{ color: active ? Brand.ink : t.textMuted, fontFamily: Font.bodyBold, fontSize: 13 }}>
+        {label}{count ? ` ${compact(count)}` : ''}
+      </Text>
     </Pressable>
   );
 }
 
-/** Square tile used in Explore and profile grids. */
-export function PostTile({ post, size }: { post: Post; size: number }) {
+/** Compact row used in profile, saved and search lists. */
+export function PostRow({ post }: { post: Post }) {
   const t = useTheme();
-  const img = post.media?.find((m) => m.type === 'image');
-  const multi = (post.media?.filter((m) => m.type !== 'audio').length ?? 0) > 1;
-  const voice = post.media?.some((m) => m.type === 'audio');
-  const bg = [Brand.sky, Brand.blush, Brand.butter, Brand.mint][post.id % 4];
+  const cat = category(post.category);
+  const lost = rupees(post.amount_lost);
   return (
-    <Pressable onPress={() => router.push(`/post/${post.id}`)} style={{ width: size, height: size * 1.25, backgroundColor: t.surface }}>
-      {img ? (
-        <Image source={mediaUrl(img.url)} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={120} />
-      ) : (
-        <View style={{ flex: 1, backgroundColor: bg, padding: 10, justifyContent: 'flex-end' }}>
-          <Text style={{ fontSize: 18, marginBottom: 4 }}>{category(post.category).emoji}</Text>
-          <Text style={{ color: Brand.ink, fontWeight: '800', fontSize: 13, lineHeight: 16 }} numberOfLines={4}>{post.title}</Text>
-        </View>
-      )}
-      <View style={{ position: 'absolute', top: 6, right: 6 }}>
-        {multi && <Ionicons name="copy" size={16} color="#fff" style={styles.shadow} />}
-        {!multi && voice && <Ionicons name="mic" size={16} color={img ? '#fff' : Brand.ink} style={img ? styles.shadow : undefined} />}
+    <Pressable onPress={() => router.push(`/post/${post.id}`)} style={({ pressed }) => [styles.row, { backgroundColor: t.card, borderColor: t.border, opacity: pressed ? 0.85 : 1 }]}>
+      <View style={[styles.rowIcon, { backgroundColor: Tints[post.id % Tints.length] }]}>
+        <Text style={{ fontSize: 22 }}>{cat.emoji}</Text>
       </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ color: t.text, fontFamily: Font.headSemi, fontSize: 16, lineHeight: 20 }} numberOfLines={2}>{post.title}</Text>
+        <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 13 }} numberOfLines={1}>
+          {cat.short} · {timeAgo(post.created_at)} ago{lost ? ` · ${lost} lost` : ''}{post.like_count ? ` · ${post.like_count} helpful` : ''}
+        </Text>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={t.textMuted} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, gap: 10 },
-  author: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
-  center: { alignItems: 'center', justifyContent: 'center' },
-  lost: { position: 'absolute', left: 12, bottom: 12, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.pill },
-  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingTop: 10 },
-  actionGroup: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 5, padding: 2 },
-  metoo: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginLeft: 14, marginTop: 10, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.pill },
-  idRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 14, marginTop: 8 },
-  idChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 4, borderRadius: Radius.pill, maxWidth: '100%' },
-  shadow: { textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 4 },
+  card: { marginHorizontal: 16, marginBottom: 14, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, padding: 16 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.pill },
+  tagText: { fontFamily: Font.bodyBold, fontSize: 12 },
+  title: { color: Brand.ink, fontFamily: Font.head, fontSize: 21, lineHeight: 26 },
+  summary: { fontFamily: Font.body, fontSize: 15, lineHeight: 22, marginTop: 6 },
+  lost: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 12, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.pill },
+  ids: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
+  idChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.pill, borderWidth: 1, borderStyle: 'dashed', maxWidth: '100%' },
+  author: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: 12, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 7, borderRadius: Radius.pill },
+  iconBtn: { padding: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginBottom: 10, padding: 12, borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth },
+  rowIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
 });

@@ -7,7 +7,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { Avatar, Button, Field } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { useTheme } from '@/lib/theme';
+import { Brand, Font, useTheme } from '@/lib/theme';
 
 export default function Register() {
   const t = useTheme();
@@ -52,20 +52,20 @@ export default function Register() {
       <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
         <Pressable onPress={pick} style={{ alignSelf: 'center', marginBottom: 8 }}>
           <Avatar uri={avatar?.uri} name={username || '+'} size={96} />
-          <View style={[styles.cam, { backgroundColor: '#3897F0', borderColor: t.bg }]}>
+          <View style={[styles.cam, { backgroundColor: Brand.coralDeep, borderColor: t.bg }]}>
             <Ionicons name="camera" size={14} color="#fff" />
           </View>
         </Pressable>
         <Field icon="at" placeholder="User ID (e.g. riya.safe)" value={username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} />
-        {username.length > 0 && !validUser && <Text style={{ color: t.textMuted, fontSize: 12 }}>3–30 characters: lowercase letters, numbers, _ or .</Text>}
+        {username.length > 0 && !validUser && <Text style={{ color: t.textMuted, fontSize: 12, fontFamily: Font.body }}>3 to 30 characters: lowercase letters, numbers, _ or .</Text>}
         <Field icon="mail-outline" placeholder="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
         <Field icon="call-outline" placeholder="Phone number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" />
         <Field icon="lock-closed-outline" placeholder="Password (8+ characters)" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" />
-        <Text style={{ color: t.textMuted, fontSize: 12, textAlign: 'center' }}>Your email and phone are never shown to anyone.</Text>
-        {error && <Text style={{ color: t.danger, textAlign: 'center' }}>{error}</Text>}
-        <Button title="Sign up" onPress={submit} loading={loading} disabled={!validUser || !email || !phone || password.length < 8} />
+        <Text style={{ color: t.textMuted, fontSize: 13, textAlign: 'center', fontFamily: Font.body }}>Your email and phone are never shown to anyone.</Text>
+        {error && <Text style={{ color: t.danger, textAlign: 'center', fontFamily: Font.bodyMedium }}>{error}</Text>}
+        <Button title="Join FraudAware" onPress={submit} loading={loading} disabled={!validUser || !email || !phone || password.length < 8} />
         <Pressable onPress={() => router.replace('/login')} style={{ alignSelf: 'center', padding: 8 }}>
-          <Text style={{ color: t.textMuted }}>Have an account? <Text style={{ color: t.text, fontWeight: '700' }}>Log in</Text></Text>
+          <Text style={{ color: t.textMuted, fontFamily: Font.body }}>Have an account? <Text style={{ color: t.link, fontFamily: Font.bodyBold }}>Log in</Text></Text>
         </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>

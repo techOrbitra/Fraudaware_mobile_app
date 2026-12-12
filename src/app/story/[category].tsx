@@ -1,74 +1,66 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { IdentifierRow } from '@/components/identifier-row';
+import { Button } from '@/components/ui';
 import { api } from '@/lib/api';
-import { category, CONTACTS, IDENTIFIER_LABELS, rupees } from '@/lib/format';
-import { Brand, Radius } from '@/lib/theme';
+import { category, CONTACTS, rupees } from '@/lib/format';
+import { Brand, Font, Lift, Radius, Tints } from '@/lib/theme';
 import type { Identifier, Story } from '@/lib/types';
 
-const DURATION = 6000;
-
-/** Close the viewer; when opened from a link there is no history, so go Home. */
+/** Close the lesson; when opened from a link there is no history, so go Home. */
 const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
-const BACKGROUNDS: [string, string][] = [
-  [Brand.ink, '#3E4A8F'],
-  ['#B0214F', '#FF7A66'],
-  ['#1B7350', '#2B3467'],
-  ['#2B3467', '#B0214F'],
-];
 
-type Slide = { key: string; body: ReactNode; cta?: { label: string; onPress: () => void } };
+type Lesson = { key: string; kicker: string; body: ReactNode; cta?: { label: string; onPress: () => void } };
 
-/** Full-screen Instagram-style story: tap right/left to move, hold to pause. */
-export default function StoryViewer() {
+/** A short lesson about one scam type, built from community stories. Step through it at your own pace. */
+export default function LessonDeck() {
   const { category: cat } = useLocalSearchParams<{ category: string }>();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const [data, setData] = useState<{ story: Story; identifiers: Identifier[] } | null>(null);
   const [index, setIndex] = useState(0);
-  const [progress] = useState(() => new Animated.Value(0));
-  const anim = useRef<Animated.CompositeAnimation | null>(null);
   const c = category(cat);
 
   useEffect(() => {
     api.story(cat).then(setData).catch(() => close());
   }, [cat]);
 
-  const slides: Slide[] = [];
+  const lessons: Lesson[] = [];
   if (data) {
     const s = data.story;
     const lost = rupees(s.amount_lost);
-    slides.push({
+    lessons.push({
       key: 'intro',
+      kicker: 'WHAT IT IS',
       body: (
         <>
-          <Text style={{ fontSize: 72 }}>{c.emoji}</Text>
+          <Text style={{ fontSize: 64 }}>{c.emoji}</Text>
           <Text style={styles.big}>{c.label}</Text>
-          <Text style={styles.sub}>
-            {s.stories} {s.stories === 1 ? 'person' : 'people'} shared this scam{s.this_week ? `, ${s.this_week} this week` : ''}.
+          <Text style={styles.body}>
+            {s.stories} {s.stories === 1 ? 'person has' : 'people have'} shared this scam{s.this_week ? `, ${s.this_week} this week` : ''}.
           </Text>
           {lost && (
-            <View style={styles.pill}>
-              <Text style={styles.pillText}>{lost} lost by {s.lost_count} {s.lost_count === 1 ? 'person' : 'people'}</Text>
+            <View style={[styles.stat, { backgroundColor: Brand.blush }]}>
+              <Text style={{ color: Brand.berry, fontFamily: Font.head, fontSize: 26 }}>{lost}</Text>
+              <Text style={{ color: Brand.berry, fontFamily: Font.bodyMedium }}>lost by {s.lost_count} {s.lost_count === 1 ? 'person' : 'people'}</Text>
             </View>
           )}
         </>
       ),
     });
     if (s.flags.length)
-      slides.push({
+      lessons.push({
         key: 'flags',
+        kicker: 'RED FLAGS',
         body: (
           <>
-            <Text style={styles.kicker}>🚩 RED FLAGS</Text>
+            <Text style={styles.big}>Spot these signs</Text>
             {s.flags.slice(0, 5).map((f, i) => (
-              <View key={f} style={styles.flag}>
-                <Text style={styles.flagNum}>{i + 1}</Text>
+              <View key={f} style={[styles.flag, { backgroundColor: Tints[(i + 1) % Tints.length] }]}>
+                <Ionicons name="flag" size={16} color={Brand.coralDeep} />
                 <Text style={styles.flagText}>{f}</Text>
               </View>
             ))}
@@ -76,153 +68,123 @@ export default function StoryViewer() {
         ),
       });
     if (s.channels.length)
-      slides.push({
+      lessons.push({
         key: 'channels',
+        kicker: 'HOW THEY REACH YOU',
         body: (
           <>
-            <Text style={styles.kicker}>HOW THEY REACH YOU</Text>
-            {s.channels.map((ch) => (
-              <Text key={ch} style={styles.big}>{CONTACTS[ch] ?? ch}</Text>
-            ))}
-            <Text style={styles.sub}>Be extra careful with unknown messages on these.</Text>
+            <Text style={styles.big}>Watch out on</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {s.channels.map((ch) => (
+                <View key={ch} style={[styles.channel, { backgroundColor: Brand.sky }]}>
+                  <Text style={{ color: Brand.ink, fontFamily: Font.head, fontSize: 20 }}>{CONTACTS[ch] ?? ch}</Text>
+                </View>
+              ))}
+            </View>
+            <Text style={styles.body}>Pause before you reply to unknown messages on these. Check, then act.</Text>
           </>
         ),
       });
     if (data.identifiers.length)
-      slides.push({
+      lessons.push({
         key: 'ids',
+        kicker: 'MOST REPORTED',
         body: (
           <>
-            <Text style={styles.kicker}>MOST REPORTED</Text>
-            {data.identifiers.slice(0, 4).map((i) => (
-              <View key={i.id} style={styles.flag}>
-                <Ionicons name="flag" size={18} color="#fff" />
-                <Text style={styles.flagText} numberOfLines={1}>
-                  {IDENTIFIER_LABELS[i.type] ?? i.type}: {i.display} · {i.reports}×
-                </Text>
-              </View>
-            ))}
+            <Text style={styles.big}>Already flagged</Text>
+            <View style={{ marginHorizontal: -16 }}>
+              {data.identifiers.slice(0, 4).map((i) => <IdentifierRow key={i.id} i={i} />)}
+            </View>
           </>
         ),
         cta: { label: 'Check a number', onPress: () => { close(); router.navigate('/explore'); } },
       });
-    if (s.top_post)
-      slides.push({
-        key: 'top',
-        body: (
-          <>
-            <Text style={styles.kicker}>MOST HELPFUL STORY</Text>
-            <Text style={styles.big}>“{s.top_post.title}”</Text>
-          </>
-        ),
-        cta: { label: 'Read the story', onPress: () => { const id = s.top_post!.id; close(); router.push(`/post/${id}`); } },
-      });
+    lessons.push({
+      key: 'do',
+      kicker: 'WHAT TO DO',
+      body: (
+        <>
+          <Text style={styles.big}>
+            Pause. Check. <Text style={{ color: Brand.coralDeep }}>Then pay.</Text>
+          </Text>
+          {['Never share an OTP, PIN or password.', 'Real police and banks never ask for money on a call.', 'Lost money? Call 1930 in the first hours.'].map((tip) => (
+            <View key={tip} style={styles.tip}>
+              <Ionicons name="checkmark-circle" size={20} color={Brand.leaf} />
+              <Text style={styles.flagText}>{tip}</Text>
+            </View>
+          ))}
+        </>
+      ),
+      cta: s.top_post ? { label: 'Read a real story', onPress: () => { const id = s.top_post!.id; close(); router.push(`/post/${id}`); } } : undefined,
+    });
   }
 
-  const count = slides.length;
-  const go = (next: number) => {
-    if (next >= count) return close();
-    setIndex(Math.max(0, next));
-  };
-
-  const start = (from = 0) => {
-    anim.current?.stop();
-    progress.setValue(from);
-    anim.current = Animated.timing(progress, { toValue: 1, duration: DURATION * (1 - from), easing: Easing.linear, useNativeDriver: false });
-    anim.current.start(({ finished }) => finished && go(index + 1));
-  };
-
-  useEffect(() => {
-    if (count) start(0);
-    return () => anim.current?.stop();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, count]);
-
-  const value = useRef(0);
-  const paused = useRef(false);
-  useEffect(() => {
-    const sub = progress.addListener(({ value: v }) => (value.current = v));
-    return () => progress.removeListener(sub);
-  }, [progress]);
-  const pause = () => {
-    paused.current = true;
-    anim.current?.stop();
-  };
-  const resume = () => {
-    if (!paused.current) return;
-    paused.current = false;
-    start(value.current);
-  };
-
-  const slide = slides[index];
-  const bg = BACKGROUNDS[index % BACKGROUNDS.length];
+  const count = lessons.length;
+  const lesson = lessons[index];
+  const last = index === count - 1;
 
   return (
-    <LinearGradient colors={bg} style={{ flex: 1 }}>
-      <StatusBar style="light" />
+    <View style={{ flex: 1, backgroundColor: Brand.sky, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }}>
+      <View style={styles.head}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+          <View style={styles.badge}>
+            <Ionicons name="school" size={14} color={Brand.ink} />
+            <Text style={{ color: Brand.ink, fontFamily: Font.bodyBold, fontSize: 13 }}>Scam lesson</Text>
+          </View>
+          {count > 0 && <Text style={{ color: Brand.mute, fontFamily: Font.bodyMedium }}>{index + 1} of {count}</Text>}
+        </View>
+        <Pressable onPress={close} hitSlop={12} style={styles.close} accessibilityLabel="Close lesson">
+          <Ionicons name="close" size={22} color={Brand.ink} />
+        </Pressable>
+      </View>
+
       {!data ? (
-        <ActivityIndicator color="#fff" style={{ flex: 1 }} />
+        <ActivityIndicator color={Brand.coral} style={{ flex: 1 }} />
       ) : (
         <>
-          <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
-            <View style={styles.bars}>
-              {slides.map((s, i) => (
-                <View key={s.key} style={styles.track}>
-                  <Animated.View
-                    style={[styles.fill, { width: i < index ? '100%' : i === index ? progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) : '0%' }]}
-                  />
-                </View>
-              ))}
-            </View>
-            <View style={styles.head}>
-              <View style={styles.avatar}>
-                <Text style={{ fontSize: 16 }}>{c.emoji}</Text>
-              </View>
-              <Text style={{ color: '#fff', fontWeight: '700', flex: 1 }}>{c.short}</Text>
-              <Pressable onPress={() => close()} hitSlop={12} accessibilityLabel="Close">
-                <Ionicons name="close" size={30} color="#fff" />
-              </Pressable>
+          <View style={styles.dots}>
+            {lessons.map((l, i) => (
+              <View key={l.key} style={{ width: i === index ? 22 : 8, height: 8, borderRadius: 4, backgroundColor: i <= index ? Brand.coral : 'rgba(43,52,103,0.15)' }} />
+            ))}
+          </View>
+          {/* Stacked-card look: a tinted card peeks out behind the main one */}
+          <View style={{ flexShrink: 1, marginHorizontal: 16 }}>
+            <View style={[styles.behind, { backgroundColor: Brand.blush }]} />
+            <View style={[styles.card, Lift]}>
+              <ScrollView contentContainerStyle={{ padding: 22, gap: 14 }}>
+                <Text style={styles.kicker}>{lesson?.kicker}</Text>
+                {lesson?.body}
+              </ScrollView>
             </View>
           </View>
-
-          <View style={[styles.content, { width }]} pointerEvents="none">
-            {slide?.body}
+          <View style={{ flex: 1 }} />
+          <View style={styles.nav}>
+            {index > 0 ? (
+              <Button title="Back" variant="secondary" icon="arrow-back" onPress={() => setIndex(index - 1)} style={{ flex: 1 }} />
+            ) : null}
+            {lesson?.cta && <Button title={lesson.cta.label} variant="secondary" onPress={lesson.cta.onPress} style={{ flex: 1.4 }} />}
+            <Button title={last ? 'Done' : 'Next'} icon={last ? 'checkmark' : 'arrow-forward'} onPress={() => (last ? close() : setIndex(index + 1))} style={{ flex: 1 }} />
           </View>
-
-          <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-            <View style={{ flex: 1, flexDirection: 'row', marginTop: insets.top + 70 }}>
-              <Pressable style={{ flex: 1 }} onPress={() => go(index - 1)} onLongPress={pause} onPressOut={resume} delayLongPress={200} />
-              <Pressable style={{ flex: 2 }} onPress={() => go(index + 1)} onLongPress={pause} onPressOut={resume} delayLongPress={200} />
-            </View>
-          </View>
-
-          {slide?.cta && (
-            <Pressable onPress={slide.cta.onPress} style={[styles.cta, { bottom: insets.bottom + 24 }]}>
-              <Ionicons name="chevron-up" size={20} color={Brand.ink} />
-              <Text style={{ color: Brand.ink, fontWeight: '700' }}>{slide.cta.label}</Text>
-            </Pressable>
-          )}
         </>
       )}
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  top: { paddingHorizontal: 10, zIndex: 2 },
-  bars: { flexDirection: 'row', gap: 4 },
-  track: { flex: 1, height: 2.5, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: '#fff' },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12 },
-  avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
-  content: { flex: 1, justifyContent: 'center', paddingHorizontal: 28, gap: 16 },
-  kicker: { color: 'rgba(255,255,255,0.85)', fontWeight: '800', letterSpacing: 1.5, fontSize: 13 },
-  big: { color: '#fff', fontSize: 32, fontWeight: '800', lineHeight: 38 },
-  sub: { color: 'rgba(255,255,255,0.9)', fontSize: 17, lineHeight: 24 },
-  pill: { alignSelf: 'flex-start', backgroundColor: '#fff', paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.pill },
-  pillText: { color: Brand.berry, fontWeight: '800' },
-  flag: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.14)', padding: 14, borderRadius: Radius.lg },
-  flagNum: { color: '#fff', fontWeight: '800', fontSize: 18, width: 18 },
-  flagText: { color: '#fff', fontSize: 16, lineHeight: 22, flex: 1, fontWeight: '600' },
-  cta: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#fff', paddingHorizontal: 18, paddingVertical: 10, borderRadius: Radius.pill },
+  head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginBottom: 12 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#fff', paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.pill },
+  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  dots: { flexDirection: 'row', gap: 6, justifyContent: 'center', marginBottom: 14 },
+  behind: { position: 'absolute', left: 14, right: 14, top: 10, bottom: -10, borderRadius: Radius.xl, transform: [{ rotate: '2deg' }] },
+  card: { flexShrink: 1, backgroundColor: '#fff', borderRadius: Radius.xl, overflow: 'hidden' },
+  kicker: { color: Brand.coralDeep, fontFamily: Font.bodyBold, fontSize: 12, letterSpacing: 1.4 },
+  big: { color: Brand.ink, fontFamily: Font.head, fontSize: 30, lineHeight: 36 },
+  body: { color: Brand.mute, fontFamily: Font.body, fontSize: 17, lineHeight: 25 },
+  stat: { alignSelf: 'flex-start', paddingHorizontal: 16, paddingVertical: 10, borderRadius: Radius.lg },
+  flag: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', padding: 14, borderRadius: Radius.lg },
+  flagText: { color: Brand.ink, fontFamily: Font.bodyMedium, fontSize: 16, lineHeight: 22, flex: 1 },
+  channel: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: Radius.lg },
+  tip: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+  nav: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, marginTop: 16 },
 });

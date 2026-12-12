@@ -7,7 +7,7 @@ import { PostCard } from '@/components/post-card';
 import { Empty, Loading } from '@/components/ui';
 import { api } from '@/lib/api';
 import { CONTACTS } from '@/lib/format';
-import { Radius, useTheme } from '@/lib/theme';
+import { Brand, Font, Radius, useTheme } from '@/lib/theme';
 import type { Post } from '@/lib/types';
 
 const SECTIONS = [
@@ -34,27 +34,28 @@ export default function PostScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
-      <PostCard post={post} onDeleted={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-      <View style={{ paddingHorizontal: 14, gap: 14 }}>
+      <View style={{ height: 8 }} />
+      <PostCard post={post} full onDeleted={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      <View style={{ paddingHorizontal: 16, gap: 14 }}>
         {SECTIONS.map(([k, label]) => {
           const v = post[k];
           return v ? (
             <View key={label}>
               <Text style={[styles.h, { color: t.text }]}>{label}</Text>
-              <Text style={{ color: t.text, fontSize: 15, lineHeight: 22 }}>{v}</Text>
+              <Text style={{ color: t.text, fontSize: 16, lineHeight: 24, fontFamily: Font.body }}>{v}</Text>
             </View>
           ) : null;
         })}
         {post.contact_method && (
-          <Text style={{ color: t.textMuted }}>Contacted via <Text style={{ color: t.text, fontWeight: '600' }}>{CONTACTS[post.contact_method] ?? post.contact_method}</Text></Text>
+          <Text style={{ color: t.textMuted, fontFamily: Font.body }}>Contacted via <Text style={{ color: t.text, fontFamily: Font.bodyBold }}>{CONTACTS[post.contact_method] ?? post.contact_method}</Text></Text>
         )}
         {flags.length > 0 && (
           <View style={[styles.box, { backgroundColor: t.softWarn }]}>
-            <Text style={[styles.h, { color: t.text }]}>🚩 Red flags to remember</Text>
+            <Text style={[styles.h, { color: Brand.ink }]}>Red flags to remember</Text>
             {flags.map((f) => (
               <View key={f} style={{ flexDirection: 'row', gap: 8 }}>
-                <Text style={{ color: t.text }}>•</Text>
-                <Text style={{ color: t.text, flex: 1, lineHeight: 20 }}>{f}</Text>
+                <Text style={{ color: Brand.coralDeep }}>⚑</Text>
+                <Text style={{ color: Brand.ink, flex: 1, lineHeight: 22, fontFamily: Font.bodyMedium, fontSize: 15 }}>{f}</Text>
               </View>
             ))}
           </View>
@@ -63,11 +64,11 @@ export default function PostScreen() {
           post.links.map((l) => (
             <Pressable key={l} onPress={() => Linking.openURL(l)} style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
               <Ionicons name="link" size={16} color={t.link} />
-              <Text style={{ color: t.link }} numberOfLines={1}>{l}</Text>
+              <Text style={{ color: t.link, fontFamily: Font.bodyMedium }} numberOfLines={1}>{l}</Text>
             </Pressable>
           ))}
         <View style={[styles.box, { backgroundColor: t.surface }]}>
-          <Text style={{ color: t.textMuted, fontSize: 13, lineHeight: 18 }}>
+          <Text style={{ color: t.textMuted, fontSize: 13, lineHeight: 19, fontFamily: Font.body }}>
             This is a user-submitted experience and has not been verified by FraudAware. If you lost money, call the cyber helpline 1930 or report at cybercrime.gov.in.
           </Text>
         </View>
@@ -77,6 +78,6 @@ export default function PostScreen() {
 }
 
 const styles = StyleSheet.create({
-  h: { fontWeight: '800', fontSize: 15, marginBottom: 4 },
-  box: { padding: 14, borderRadius: Radius.lg, gap: 6 },
+  h: { fontFamily: Font.head, fontSize: 18, marginBottom: 2, color: Brand.ink },
+  box: { padding: 16, borderRadius: Radius.xl, gap: 8 },
 });
