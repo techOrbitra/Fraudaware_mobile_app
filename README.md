@@ -1,56 +1,76 @@
-# Welcome to your Expo app 👋
+# FraudAware Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The FraudAware app for **Android** (first) and **iOS**: real scam stories shared by the community, in an Instagram-style app. One codebase built with **Expo SDK 58 (React Native 0.88, TypeScript, Expo Router)**. It talks to the same Node API as the website (`Fraud_Aware/backend`).
 
-## Get started
+## Screens
 
-1. Install dependencies
+| Tab | What it does |
+| --- | --- |
+| **Home** | Feed of stories with story rings on top (awareness alerts + trending scam types), double-tap to mark helpful, carousel photos, voice notes, "Me too", repost, save, share. Amplified posts are mixed in at slots 2, 6 and 10 like the web. |
+| **Search** | Search stories and **check a number, UPI ID, email or link** against community reports. Category chips and an Explore-style 3-column grid. |
+| **+ New story** | Screenshots/videos (up to 6), heading, what happened, **voice note** recording, scammer's details, money lost. Warns while typing if it sees card / Aadhaar / PAN / OTP. |
+| **Alerts** | Moderator alerts grouped like Instagram's activity screen, plus a one-tap call to the 1930 helpline. |
+| **Profile** | Avatar with ring, counters, badges (spotted, flagged, me too, replies), grid of stories and reposts, saved, log out. |
 
-   ```bash
-   npm install
-   ```
+Also: full-screen **story viewer** per scam type (progress bars, tap left/right, hold to pause), story details, comments sheet, other users' profiles, scam-check page per identifier, sign in / sign up. Light and dark mode follow the phone setting.
 
-2. Start the app
+## Setup
 
-   ```bash
-   npx expo start
-   ```
+Requirements: Node 22.13+ (Expo warns on older), JDK 17, Android SDK (`ANDROID_HOME`).
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+npm install
+copy .env.example .env   # then set EXPO_PUBLIC_API_URL
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+`EXPO_PUBLIC_API_URL` is where the backend runs:
 
-### Other setup steps
+- Android emulator: `http://10.0.2.2:4000` (default if unset)
+- Real phone on the same Wi-Fi: `http://<your PC's LAN IP>:4000`
+- Production: your deployed API over `https://`
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Upload URLs that the server saves as `localhost` are rewritten to this address automatically.
 
-## Learn more
+## Run
 
-To learn more about developing your project with Expo, look at the following resources:
+```powershell
+npx expo run:android      # builds a dev app and installs it on a connected phone/emulator
+npx expo start --web      # quick look in the browser
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Build an APK
 
-## Join the community
+```powershell
+npx expo prebuild --platform android
+cd android
+.\gradlew.bat assembleRelease
+```
 
-Join our community of developers creating universal apps.
+The APK is written to `android/app/build/outputs/apk/release/app-release.apk`. It is signed with the debug key: fine for testing, but create a release keystore (or use `npx eas-cli build -p android`) before publishing to Play Store.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+`android/` and `ios/` are generated from `app.json` and are not committed. Change native settings in `app.json`, then re-run prebuild.
+
+## iOS
+
+The code is already cross-platform. To build for iOS, use a Mac (`npx expo run:ios`) or EAS cloud builds (`npx eas-cli build -p ios`). The bundle id is `com.techorbitra.fraudaware`.
+
+## Project layout
+
+```
+src/
+  app/            screens (Expo Router: every file is a route)
+    (tabs)/       Home, Search, New story, Alerts, Profile + custom tab bar
+    post/ comments/ user/ check/ story/   detail screens
+  components/     post card, media carousel, voice player, bottom sheet, UI kit
+  lib/            API client, auth (token in SecureStore), theme, formatting
+```
+
+Brand colours come from `Fraud_Aware/brand/tokens.css`.
+
+## Checks
+
+```powershell
+npx tsc --noEmit
+npx expo lint
+npx expo-doctor
+```
