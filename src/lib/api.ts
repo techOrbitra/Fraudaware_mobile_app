@@ -84,8 +84,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   for (const base of order) {
     try {
       const r = await fetch(`${base}/api${path}`, { ...init, headers });
-      // A crashed or missing deployment answers with a non-JSON error page: try the next server.
-      const down = r.status >= 500 && !(r.headers.get('content-type') ?? '').includes('json');
+      // A crashed, sleeping or missing deployment (5xx, or Vercel's DEPLOYMENT_NOT_FOUND): try the next server.
+      const down = r.status >= 500 || (r.status === 404 && r.headers.has('x-vercel-error'));
       if (down && base !== order[order.length - 1]) continue;
       activeUrl = base;
       res = r;
@@ -96,7 +96,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   if (!res) throw new ApiError(`Can't reach FraudAware. Check your connection or the server in Settings.`, 0);
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(data.error ?? `Something went wrong (${res.status}).`, res.status);
+  if (!res.ok) {
+    const msg = typeof data.error === 'string' ? data.error : data.error?.message;
+    throw new ApiError(msg ?? `Something went wrong (${res.status}).`, res.status);
+  }
   return data as T;
 }
 
