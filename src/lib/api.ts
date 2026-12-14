@@ -5,8 +5,8 @@ import type { Comment, Identifier, Post, Story, User, UserStats } from './types'
 
 const clean = (u: string) => u.trim().replace(/\/+$/, '');
 
-/** The deployed API (Vercel). Override at build time with EXPO_PUBLIC_API_URL. */
-export const ONLINE_API_URL = clean(process.env.EXPO_PUBLIC_API_URL ?? 'https://fraud-aware-swart.vercel.app');
+/** The deployed API (Vercel project fraudaware-api). Override at build time with EXPO_PUBLIC_API_URL. */
+export const ONLINE_API_URL = clean(process.env.EXPO_PUBLIC_API_URL ?? 'https://fraudaware-api.vercel.app');
 /** The API running on your computer. On a real phone use the PC's Wi-Fi address, e.g. http://192.168.1.10:4000. */
 export const LOCAL_API_URL = clean(
   process.env.EXPO_PUBLIC_LOCAL_API_URL ?? (Platform.OS === 'android' ? 'http://10.0.2.2:4000' : 'http://localhost:4000'),
