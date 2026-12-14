@@ -52,7 +52,7 @@ export default function Register() {
       <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
         <Pressable onPress={pick} style={{ alignSelf: 'center', marginBottom: 8 }}>
           <Avatar uri={avatar?.uri} name={username || '+'} size={96} />
-          <View style={[styles.cam, { backgroundColor: Brand.coralDeep, borderColor: t.bg }]}>
+          <View style={[styles.cam, { backgroundColor: Brand.ink, borderColor: t.bg }]}>
             <Ionicons name="camera" size={14} color="#fff" />
           </View>
         </Pressable>
@@ -63,7 +63,7 @@ export default function Register() {
         <Field icon="lock-closed-outline" placeholder="Password (8+ characters)" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" />
         <Text style={{ color: t.textMuted, fontSize: 13, textAlign: 'center', fontFamily: Font.body }}>Your email and phone are never shown to anyone.</Text>
         {error && <Text style={{ color: t.danger, textAlign: 'center', fontFamily: Font.bodyMedium }}>{error}</Text>}
-        <Button title="Join FraudAware" onPress={submit} loading={loading} disabled={!validUser || !email || !phone || password.length < 8} />
+        <Button title="Create account" onPress={submit} loading={loading} disabled={!validUser || !email || !phone || password.length < 8} />
         <Pressable onPress={() => router.replace('/login')} style={{ alignSelf: 'center', padding: 8 }}>
           <Text style={{ color: t.textMuted, fontFamily: Font.body }}>Have an account? <Text style={{ color: t.link, fontFamily: Font.bodyBold }}>Log in</Text></Text>
         </Pressable>

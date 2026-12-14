@@ -1,5 +1,4 @@
-import { Baloo2_700Bold, Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2';
-import { Hind_400Regular, Hind_500Medium, Hind_700Bold, useFonts } from '@expo-google-fonts/hind';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, useFonts } from '@expo-google-fonts/inter';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -29,7 +28,7 @@ function RootStack({ fontsReady }: { fontsReady: boolean }) {
           headerShadowVisible: false,
           headerStyle: { backgroundColor: t.bg },
           headerTintColor: t.text,
-          headerTitleStyle: { fontFamily: Font.head, fontSize: 20 },
+          headerTitleStyle: { fontFamily: Font.headSemi, fontSize: 17 },
           headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: t.bg },
         }}>
@@ -49,7 +48,7 @@ function RootStack({ fontsReady }: { fontsReady: boolean }) {
 }
 
 export default function RootLayout() {
-  const [fontsReady] = useFonts({ Baloo2_700Bold, Baloo2_800ExtraBold, Hind_400Regular, Hind_500Medium, Hind_700Bold });
+  const [fontsReady] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

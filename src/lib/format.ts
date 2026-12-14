@@ -1,23 +1,27 @@
-export const CATEGORIES: Record<string, { label: string; short: string; emoji: string }> = {
-  upi_qr: { label: 'UPI & QR code scams', short: 'UPI & QR', emoji: '📲' },
-  fake_payment: { label: 'Fake payment requests', short: 'Fake pay', emoji: '💸' },
-  phishing: { label: 'Phishing links & fake websites', short: 'Phishing', emoji: '🎣' },
-  account_hacking: { label: 'Social media account hacking', short: 'Hacking', emoji: '🔓' },
-  otp_identity: { label: 'OTP & identity theft', short: 'OTP theft', emoji: '🔢' },
-  investment: { label: 'Investment & trading scams', short: 'Investing', emoji: '📈' },
-  fake_loan: { label: 'Fake loan apps', short: 'Loan apps', emoji: '🏦' },
-  banking_card: { label: 'Banking & credit card fraud', short: 'Cards', emoji: '💳' },
-  crypto: { label: 'Cryptocurrency scams', short: 'Crypto', emoji: '🪙' },
-  money_scheme: { label: 'Fake money-making schemes', short: 'Get-rich', emoji: '💰' },
-  fake_job: { label: 'Fake job offers', short: 'Fake jobs', emoji: '💼' },
-  work_from_home: { label: 'Work-from-home scams', short: 'WFH tasks', emoji: '🏠' },
-  recruitment: { label: 'Recruitment & placement fraud', short: 'Placement', emoji: '🧾' },
-  business: { label: 'Business & partnership scams', short: 'Business', emoji: '🤝' },
-  romance: { label: 'Dating & relationship scams', short: 'Romance', emoji: '💔' },
-  impersonation: { label: 'Impersonation & identity fraud', short: 'Impostors', emoji: '🎭' },
-  international: { label: 'International scams', short: 'Abroad', emoji: '🌍' },
-  fake_support: { label: 'Fake customer support calls', short: 'Fake help', emoji: '☎️' },
-  other: { label: 'Other fraud', short: 'Other', emoji: '🚩' },
+import type { Ionicons } from '@expo/vector-icons';
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+export const CATEGORIES: Record<string, { label: string; short: string; emoji: string; icon: IconName }> = {
+  upi_qr: { label: 'UPI & QR code scams', short: 'UPI & QR', emoji: '📲', icon: 'qr-code-outline' },
+  fake_payment: { label: 'Fake payment requests', short: 'Fake pay', emoji: '💸', icon: 'cash-outline' },
+  phishing: { label: 'Phishing links & fake websites', short: 'Phishing', emoji: '🎣', icon: 'link-outline' },
+  account_hacking: { label: 'Social media account hacking', short: 'Hacking', emoji: '🔓', icon: 'lock-open-outline' },
+  otp_identity: { label: 'OTP & identity theft', short: 'OTP theft', emoji: '🔢', icon: 'keypad-outline' },
+  investment: { label: 'Investment & trading scams', short: 'Investing', emoji: '📈', icon: 'trending-up-outline' },
+  fake_loan: { label: 'Fake loan apps', short: 'Loan apps', emoji: '🏦', icon: 'business-outline' },
+  banking_card: { label: 'Banking & credit card fraud', short: 'Cards', emoji: '💳', icon: 'card-outline' },
+  crypto: { label: 'Cryptocurrency scams', short: 'Crypto', emoji: '🪙', icon: 'logo-bitcoin' },
+  money_scheme: { label: 'Fake money-making schemes', short: 'Get-rich', emoji: '💰', icon: 'wallet-outline' },
+  fake_job: { label: 'Fake job offers', short: 'Fake jobs', emoji: '💼', icon: 'briefcase-outline' },
+  work_from_home: { label: 'Work-from-home scams', short: 'WFH tasks', emoji: '🏠', icon: 'home-outline' },
+  recruitment: { label: 'Recruitment & placement fraud', short: 'Placement', emoji: '🧾', icon: 'document-text-outline' },
+  business: { label: 'Business & partnership scams', short: 'Business', emoji: '🤝', icon: 'people-outline' },
+  romance: { label: 'Dating & relationship scams', short: 'Romance', emoji: '💔', icon: 'heart-dislike-outline' },
+  impersonation: { label: 'Impersonation & identity fraud', short: 'Impostors', emoji: '🎭', icon: 'person-circle-outline' },
+  international: { label: 'International scams', short: 'Abroad', emoji: '🌍', icon: 'globe-outline' },
+  fake_support: { label: 'Fake customer support calls', short: 'Fake help', emoji: '☎️', icon: 'headset-outline' },
+  other: { label: 'Other fraud', short: 'Other', emoji: '🚩', icon: 'alert-circle-outline' },
 };
 
 export const category = (id?: string | null) => CATEGORIES[id ?? 'other'] ?? CATEGORIES.other;

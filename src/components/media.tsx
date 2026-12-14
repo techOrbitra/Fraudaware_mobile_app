@@ -96,18 +96,18 @@ export function VoicePlayer({ media }: { media: Media }) {
   };
 
   return (
-    <View style={[styles.voice, { backgroundColor: Brand.butter }]}>
-      <Pressable onPress={toggle} style={[styles.play, { backgroundColor: Brand.ink }]} accessibilityLabel={status.playing ? 'Pause voice story' : 'Play voice story'}>
+    <View style={[styles.voice, { backgroundColor: '#F9FAFC', borderWidth: 1, borderColor: '#E2E6EE' }]}>
+      <Pressable onPress={toggle} style={[styles.play, { backgroundColor: Brand.ink }]} accessibilityLabel={status.playing ? 'Pause voice note' : 'Play voice note'}>
         <Ionicons name={status.playing ? 'pause' : 'play'} size={20} color="#fff" style={{ marginLeft: status.playing ? 0 : 2 }} />
       </Pressable>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ color: Brand.ink, fontFamily: Font.bodyBold, fontSize: 12 }}>Voice story</Text>
+        <Text style={{ color: Brand.ink, fontFamily: Font.bodyBold, fontSize: 12 }}>Voice note</Text>
         <Pressable
           onLayout={(e) => setBarsWidth(e.nativeEvent.layout.width || 1)}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 2, height: 26 }}
           onPress={(e) => duration && player.seekTo((e.nativeEvent.locationX / barsWidth) * duration)}>
           {heights.map((h, i) => (
-            <View key={i} style={{ flex: 1, height: h, borderRadius: 2, backgroundColor: i / bars <= progress ? Brand.coralDeep : Brand.ink, opacity: i / bars <= progress ? 1 : 0.25 }} />
+            <View key={i} style={{ flex: 1, height: h, borderRadius: 2, backgroundColor: Brand.ink, opacity: i / bars <= progress ? 1 : 0.25 }} />
           ))}
         </Pressable>
       </View>

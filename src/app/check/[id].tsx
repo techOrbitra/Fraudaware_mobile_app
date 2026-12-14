@@ -26,9 +26,9 @@ export default function CheckScreen() {
   const lost = rupees(i.amount_lost);
 
   const header = (
-    <View style={[styles.card, { backgroundColor: Brand.berry }]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Ionicons name="warning" size={18} color="#fff" />
+    <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Ionicons name="warning" size={16} color={Brand.coralDeep} />
         <Text style={styles.kicker}>{IDENTIFIER_LABELS[i.type] ?? i.type} reported as a scam</Text>
       </View>
       <Text style={styles.value} selectable>{i.display}</Text>
@@ -44,7 +44,7 @@ export default function CheckScreen() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {i.categories.map((c) => (
             <View key={c} style={styles.tag}>
-              <Text style={{ color: '#fff', fontSize: 12, fontFamily: Font.bodyBold }}>{category(c).emoji} {category(c).short}</Text>
+              <Text style={{ color: Brand.ink, fontSize: 12, fontFamily: Font.bodyBold }}>{category(c).short}</Text>
             </View>
           ))}
         </View>
@@ -66,17 +66,17 @@ export default function CheckScreen() {
 function Stat({ n, label }: { n: string; label: string }) {
   return (
     <View>
-      <Text style={{ color: '#fff', fontSize: 26, fontFamily: Font.head }}>{n}</Text>
-      <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, fontFamily: Font.body }}>{label}</Text>
+      <Text style={{ color: Brand.ink, fontSize: 22, fontFamily: Font.head, letterSpacing: -0.4 }}>{n}</Text>
+      <Text style={{ color: Brand.mute, fontSize: 12, fontFamily: Font.bodyMedium }}>{label}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { margin: 16, padding: 20, borderRadius: Radius.xl, gap: 10 },
-  kicker: { color: '#fff', fontFamily: Font.bodyBold, fontSize: 13 },
-  value: { color: '#fff', fontFamily: Font.head, fontSize: 28, lineHeight: 34 },
-  stats: { flexDirection: 'row', gap: 28 },
-  meta: { color: 'rgba(255,255,255,0.9)', fontSize: 13, fontFamily: Font.body },
-  tag: { backgroundColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.pill },
+  card: { margin: 16, padding: 16, borderRadius: Radius.xl, borderWidth: 1, borderLeftWidth: 4, borderLeftColor: Brand.coralDeep, gap: 10 },
+  kicker: { color: Brand.coralDeep, fontFamily: Font.bodyBold, fontSize: 12, letterSpacing: 0.4, textTransform: 'uppercase' },
+  value: { color: Brand.ink, fontFamily: Font.head, fontSize: 22, lineHeight: 28, letterSpacing: -0.4 },
+  stats: { flexDirection: 'row', gap: 28, paddingVertical: 4 },
+  meta: { color: Brand.mute, fontSize: 12, fontFamily: Font.body },
+  tag: { backgroundColor: Brand.sky, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.sm },
 });

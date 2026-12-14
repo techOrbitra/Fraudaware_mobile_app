@@ -10,7 +10,7 @@ import { timeAgo } from '@/lib/format';
 import { Brand, Font, Radius, useTheme } from '@/lib/theme';
 import type { Comment } from '@/lib/types';
 
-const QUICK = ['Stay safe 🙏', 'Thanks for sharing', 'Same happened to me', 'Call 1930'];
+const QUICK = ['Stay safe', 'Thanks for sharing', 'Same happened to me', 'Call 1930'];
 
 export default function Comments() {
   const t = useTheme();
@@ -68,7 +68,7 @@ export default function Comments() {
       <View style={[styles.quick, { borderTopColor: t.border }]}>
         {QUICK.map((e) => (
           <Pressable key={e} onPress={() => setBody((b) => (b ? b + ' ' : '') + e)} hitSlop={6}>
-            <Text style={{ fontSize: 13, color: Brand.ink, fontFamily: Font.bodyMedium, backgroundColor: Brand.sky, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, overflow: 'hidden' }}>{e}</Text>
+            <Text style={{ fontSize: 13, color: Brand.ink, fontFamily: Font.bodyMedium, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E2E6EE', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, overflow: 'hidden' }}>{e}</Text>
           </Pressable>
         ))}
       </View>

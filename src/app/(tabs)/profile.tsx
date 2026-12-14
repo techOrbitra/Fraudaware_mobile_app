@@ -18,7 +18,7 @@ export default function Me() {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top, justifyContent: 'center' }}>
         <Empty
-          icon="happy-outline"
+          icon="person-circle-outline"
           title="Join FraudAware"
           body="Share stories, save warnings and see how many people your stories helped."
           action={
@@ -49,7 +49,7 @@ export default function Me() {
 
   const topBar = (
     <View style={styles.bar}>
-      <Text style={{ color: Brand.ink, fontFamily: Font.head, fontSize: 30 }}>Me</Text>
+      <Text style={{ color: Brand.ink, fontFamily: Font.head, fontSize: 26, letterSpacing: -0.5 }}>Profile</Text>
       <IconButton name="settings-outline" label="Settings" onPress={menu} />
     </View>
   );
@@ -65,7 +65,7 @@ export default function Me() {
         actions={
           <>
             <ProfileButton title="Saved" icon="bookmark-outline" onPress={() => router.push('/saved')} />
-            <ProfileButton title="Invite" icon="person-add-outline" onPress={() => Share.share({ message: 'Join me on FraudAware: real scam stories that help you spot scams in time. Raise the flag.' })} />
+            <ProfileButton title="Invite" icon="person-add-outline" onPress={() => Share.share({ message: 'FraudAware: check phone numbers, UPI IDs and links against real scam reports before you pay.' })} />
           </>
         }
       />

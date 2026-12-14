@@ -4,11 +4,11 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'rea
 
 import { api } from '@/lib/api';
 import { compact } from '@/lib/format';
-import { Brand, Font, Lift, Radius, Tints, useTheme } from '@/lib/theme';
+import { Brand, Font, Radius, useTheme } from '@/lib/theme';
 import type { Post, User, UserStats } from '@/lib/types';
 
 import { PostRow } from './post-card';
-import { Avatar, Empty, Loading, Segmented } from './ui';
+import { Avatar, Empty, Loading, SectionTitle, Segmented } from './ui';
 
 type Tab = 'posts' | 'reposts';
 
@@ -49,51 +49,48 @@ export function ProfileView({ username, actions, topBar, bottomSpace = 40, isMe 
 
   const data = tab === 'posts' ? posts : reposts;
   const impact = [
-    { icon: 'thumbs-up' as const, value: stats.likes_received, label: 'found it helpful' },
-    { icon: 'hand-left' as const, value: stats.metoo_received, label: 'said “me too”' },
-    { icon: 'flag' as const, value: stats.identifiers_reported, label: 'scammers flagged' },
-    { icon: 'shield-checkmark' as const, value: stats.spotted, label: 'scams spotted in time' },
+    { icon: 'thumbs-up-outline' as const, value: stats.likes_received, label: 'Marked helpful' },
+    { icon: 'people-outline' as const, value: stats.metoo_received, label: 'Faced the same scam' },
+    { icon: 'alert-circle-outline' as const, value: stats.identifiers_reported, label: 'Scammer details flagged' },
+    { icon: 'shield-checkmark-outline' as const, value: stats.spotted, label: 'Scams stopped in time' },
   ];
 
   const header = (
     <View>
       {topBar}
-      <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border }, Lift]}>
+      <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Avatar uri={user.avatar_url} name={user.username} size={72} />
+          <Avatar uri={user.avatar_url} name={user.username} size={60} />
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={{ color: Brand.ink, fontFamily: Font.head, fontSize: 24 }} numberOfLines={1}>{user.username}</Text>
-              {user.role === 'admin' && <Ionicons name="shield-checkmark" size={18} color={Brand.leaf} />}
+              <Text style={{ color: t.text, fontFamily: Font.head, fontSize: 20, letterSpacing: -0.3 }} numberOfLines={1}>{user.username}</Text>
+              {user.role === 'admin' && <Ionicons name="shield-checkmark" size={16} color={Brand.leaf} />}
             </View>
-            <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 14 }}>
+            <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 13 }}>
               {user.role === 'admin' ? 'FraudAware moderator' : 'Community member'}
               {user.created_at ? ` since ${new Date(user.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}` : ''}
             </Text>
-            <View style={[styles.flagCount, { backgroundColor: Brand.blush }]}>
-              <Ionicons name="flag" size={13} color={Brand.coralDeep} />
-              <Text style={{ color: Brand.coralDeep, fontFamily: Font.bodyBold, fontSize: 13 }}>
-                {stats.posts} {stats.posts === 1 ? 'flag raised' : 'flags raised'}
-              </Text>
-            </View>
+            <Text style={{ color: t.text, fontFamily: Font.bodyMedium, fontSize: 13, marginTop: 4 }}>
+              <Text style={{ fontFamily: Font.bodyBold }}>{stats.posts}</Text> {stats.posts === 1 ? 'scam reported' : 'scams reported'}
+            </Text>
           </View>
         </View>
         {actions && <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>{actions}</View>}
       </View>
 
-      <Text style={styles.sectionTitle}>{isMe ? 'Your impact' : 'Their impact'}</Text>
-      <View style={styles.impact}>
+      <SectionTitle title={isMe ? 'Your impact' : 'Their impact'} />
+      <View style={[styles.impact, { backgroundColor: t.card, borderColor: t.border }]}>
         {impact.map((b, i) => (
-          <View key={b.label} style={[styles.tile, { backgroundColor: Tints[i % Tints.length] }]}>
-            <Ionicons name={b.icon} size={18} color={Brand.ink} />
-            <Text style={{ color: Brand.ink, fontFamily: Font.head, fontSize: 26, lineHeight: 30, marginTop: 6 }}>{compact(b.value)}</Text>
-            <Text style={{ color: Brand.ink, fontFamily: Font.bodyMedium, fontSize: 13, lineHeight: 16 }}>{b.label}</Text>
+          <View key={b.label} style={[styles.tile, { borderColor: t.border }, i % 2 === 1 && { borderLeftWidth: 1 }, i > 1 && { borderTopWidth: 1 }]}>
+            <Ionicons name={b.icon} size={16} color={t.textMuted} />
+            <Text style={{ color: t.text, fontFamily: Font.head, fontSize: 22, letterSpacing: -0.4, marginTop: 6 }}>{compact(b.value)}</Text>
+            <Text style={{ color: t.textMuted, fontFamily: Font.bodyMedium, fontSize: 12, lineHeight: 16 }}>{b.label}</Text>
           </View>
         ))}
       </View>
 
-      <View style={{ paddingHorizontal: 16, marginTop: 20, marginBottom: 12 }}>
-        <Segmented options={[{ key: 'posts', label: `Stories ${posts.length}` }, { key: 'reposts', label: `Reposts ${reposts.length}` }]} value={tab} onChange={setTab} />
+      <View style={{ paddingHorizontal: 16, marginTop: 20 }}>
+        <Segmented options={[{ key: 'posts', label: `Reports (${posts.length})` }, { key: 'reposts', label: `Reposts (${reposts.length})` }]} value={tab} onChange={setTab} />
       </View>
     </View>
   );
@@ -107,12 +104,12 @@ export function ProfileView({ username, actions, topBar, bottomSpace = 40, isMe 
       ListHeaderComponent={header}
       ListEmptyComponent={
         <Empty
-          icon={tab === 'posts' ? 'flag-outline' : 'repeat-outline'}
-          title={tab === 'posts' ? 'No stories yet' : 'No reposts yet'}
+          icon={tab === 'posts' ? 'document-text-outline' : 'repeat-outline'}
+          title={tab === 'posts' ? 'No reports yet' : 'No reposts yet'}
           body={tab === 'posts' ? 'Stories shared will show up here.' : 'Stories reposted to warn others will show up here.'}
         />
       }
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={Brand.coral} colors={[Brand.coral]} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={Brand.ink} colors={[Brand.ink]} />}
     />
   );
 }
@@ -120,7 +117,7 @@ export function ProfileView({ username, actions, topBar, bottomSpace = 40, isMe 
 export function ProfileButton({ title, onPress, icon }: { title?: string; onPress: () => void; icon?: keyof typeof Ionicons.glyphMap }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityLabel={title ?? 'More'} style={({ pressed }) => [styles.pbtn, { backgroundColor: t.surface2, opacity: pressed ? 0.7 : 1, flex: title ? 1 : 0, paddingHorizontal: title ? 0 : 14 }]}>
+    <Pressable onPress={onPress} accessibilityLabel={title ?? 'More'} style={({ pressed }) => [styles.pbtn, { backgroundColor: t.card, borderColor: t.border, opacity: pressed ? 0.7 : 1, flex: title ? 1 : 0, paddingHorizontal: title ? 0 : 14 }]}>
       {icon && <Ionicons name={icon} size={17} color={t.text} />}
       {title && <Text style={{ color: t.text, fontFamily: Font.bodyBold, fontSize: 14 }}>{title}</Text>}
     </Pressable>
@@ -128,10 +125,8 @@ export function ProfileButton({ title, onPress, icon }: { title?: string; onPres
 }
 
 const styles = StyleSheet.create({
-  card: { marginHorizontal: 16, padding: 18, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth },
-  flagCount: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', marginTop: 6, paddingHorizontal: 10, paddingVertical: 3, borderRadius: Radius.pill },
-  sectionTitle: { color: Brand.ink, fontFamily: Font.head, fontSize: 20, paddingHorizontal: 20, marginTop: 22, marginBottom: 10 },
-  impact: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, paddingHorizontal: 16 },
-  tile: { width: '48.5%', borderRadius: Radius.xl, padding: 14 },
-  pbtn: { height: 42, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 },
+  card: { marginHorizontal: 16, padding: 16, borderRadius: Radius.xl, borderWidth: 1 },
+  impact: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: 16, borderRadius: Radius.xl, borderWidth: 1, overflow: 'hidden' },
+  tile: { width: '50%', padding: 14 },
+  pbtn: { height: 40, borderRadius: Radius.lg, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 },
 });

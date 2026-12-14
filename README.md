@@ -2,25 +2,25 @@
 
 The FraudAware app for **Android** (first) and **iOS**: real scam stories shared by the community so others can spot scams in time. One codebase built with **Expo SDK 58 (React Native 0.88, TypeScript, Expo Router)**. It talks to the same Node API as the website (`Fraud_Aware/backend`).
 
-## Design: "Raise the flag"
+## Design: "Trusted ledger"
 
-The look comes from the brand sheet (`Fraud_Aware/brand/brand.md`), not from any other app:
+Calm and serious, in the style of a banking or security app, so people trust what they read:
 
-- Soft and bright, light only: white rounded cards on a sky ground, navy words, coral as the one bright colour. No dark backgrounds (brand rule).
-- Fonts: **Baloo 2** for headlines, **Hind** for reading text (both support Hindi).
-- Floating pill navigation with labels, and a raised coral flag button in the middle to share a story.
-- Story cards (category pill, headline, excerpt, evidence pictures inside the card) with labelled actions: Helpful, Me too, Reply.
-- Rounded-square avatars, bento-style tiles, segmented controls, step-by-step forms.
+- Light only (brand rule): a neutral grey ground, white panels with thin borders, deep navy text and buttons. Red is used only for warnings and money lost.
+- Font: **Inter** throughout, with small uppercase labels for sections and figures.
+- Real numbers up front: a community summary (reports, amount reported lost, members), "amount lost / scam type" facts on each report, and report counts on flagged numbers.
+- Docked tab bar with labels (Home, Check, Report, Alerts, Profile); the Report button is the one filled control.
+- Line icons for the 19 scam types (no emoji), circular avatars, underlined tabs, 8 to 12 px corner radius.
 
 ## Screens
 
 | Tab | What it does |
 | --- | --- |
-| **Stories** | Greeting, latest moderator warning, **Scam radar** tiles for trending scam types, then story cards sorted by Latest or Most helpful. Boosted stories are mixed in at slots 2, 6 and 10 like the web. |
-| **Check** | "Is this a scam?": paste a number, UPI ID, email or link and see community reports. Most reported this month, and a bento grid of the 19 scam types. |
-| **Flag (centre)** | Share a story in three steps: what happened (or record a voice story), add proof (screenshots/videos), flag the scammer (number, UPI ID, link, money lost). Warns while typing if it sees card / Aadhaar / PAN / OTP. |
-| **Warnings** | Moderator warnings with a severity strip, plus a one-tap call to the 1930 helpline. |
-| **Me** | Profile card, impact tiles (helpful, me too, scammers flagged, scams spotted), stories and reposts, saved, settings, log out. |
+| **Home** | Community summary, latest moderator advisory, trending scam types (each opens a short scam guide), then reports sorted by Latest or Most helpful. Boosted stories are mixed in at slots 2, 6 and 10 like the web. |
+| **Check** | "Verify before you trust": search a number, UPI ID, email or link against community reports, with a clear risk verdict. Most reported this month, and a grid of the 19 scam types. |
+| **Report (centre)** | Report a scam in three steps: what happened (or record a voice note), evidence (screenshots/videos), scammer details (number, UPI ID, link, amount lost). Warns while typing if it sees card / Aadhaar / PAN / OTP. |
+| **Alerts** | Moderator alerts with a severity strip, plus a one-tap call to the 1930 helpline. |
+| **Profile** | Profile card, impact figures (marked helpful, faced the same scam, scammer details flagged, scams stopped in time), reports and reposts, saved, settings, log out. |
 
 Also: **scam lessons** per scam type (step-by-step cards with red flags, channels, reported numbers, what to do), story details, replies sheet, other members' pages, a scam-check page per number/UPI ID, sign in and sign up.
 

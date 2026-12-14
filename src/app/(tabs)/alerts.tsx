@@ -4,16 +4,16 @@ import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Empty, Loading } from '@/components/ui';
+import { Empty, Label, Loading, SectionTitle } from '@/components/ui';
 import { api } from '@/lib/api';
 import { timeAgo } from '@/lib/format';
-import { Brand, Font, Lift, Radius, TAB_SPACE, useTheme } from '@/lib/theme';
+import { Brand, Font, Radius, TAB_SPACE, useTheme } from '@/lib/theme';
 import type { Post } from '@/lib/types';
 
 const SEVERITY = {
   critical: { color: Brand.berry, tint: Brand.blush, icon: 'warning' as const, label: 'Urgent' },
-  warning: { color: '#8A5A00', tint: Brand.butter, icon: 'alert-circle' as const, label: 'Warning' },
-  info: { color: Brand.ink, tint: Brand.sky, icon: 'information-circle' as const, label: 'Heads up' },
+  warning: { color: Brand.gold, tint: Brand.butter, icon: 'alert-circle' as const, label: 'Warning' },
+  info: { color: Brand.ink, tint: Brand.sky, icon: 'information-circle' as const, label: 'Advisory' },
 };
 
 /** Moderator warnings about scams that are spreading now. */
@@ -41,21 +41,22 @@ export default function Warnings() {
 
   const header = (
     <View>
-      <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}>
-        <Text style={styles.kicker}>FROM OUR MODERATORS</Text>
-        <Text style={styles.big}>Warnings</Text>
-        <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 15 }}>Scams spreading right now, in plain words.</Text>
+      <View style={{ paddingHorizontal: 16, paddingBottom: 14, gap: 4 }}>
+        <Label>Verified by moderators</Label>
+        <Text style={styles.big}>Alerts</Text>
+        <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 14, lineHeight: 20 }}>Active scam campaigns and what to do about them.</Text>
       </View>
-      <Pressable onPress={() => Linking.openURL('tel:1930')} style={[styles.help, { backgroundColor: Brand.mint }]}>
-        <View style={[styles.helpIcon, { backgroundColor: Brand.leaf }]}>
-          <Ionicons name="call" size={20} color="#fff" />
+      <Pressable onPress={() => Linking.openURL('tel:1930')} style={({ pressed }) => [styles.help, { backgroundColor: t.card, borderColor: t.border, opacity: pressed ? 0.85 : 1 }]}>
+        <View style={[styles.helpIcon, { backgroundColor: Brand.mint }]}>
+          <Ionicons name="call-outline" size={20} color={Brand.leaf} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: Brand.ink, fontFamily: Font.head, fontSize: 17 }}>Lost money? Call 1930</Text>
-          <Text style={{ color: Brand.ink, fontFamily: Font.body, fontSize: 13, lineHeight: 18 }}>Calling in the first hours helps freeze the money.</Text>
+          <Text style={{ color: t.text, fontFamily: Font.bodyBold, fontSize: 15 }}>Lost money? Call 1930</Text>
+          <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 13, lineHeight: 18 }}>National cyber crime helpline. Report within hours to improve the chance of recovery.</Text>
         </View>
-        <Ionicons name="arrow-forward" size={18} color={Brand.ink} />
+        <Ionicons name="chevron-forward" size={18} color={t.textFaint} />
       </Pressable>
+      <SectionTitle title={`Active alerts${alerts.length ? ` (${alerts.length})` : ''}`} />
     </View>
   );
 
@@ -69,7 +70,7 @@ export default function Warnings() {
         renderItem={({ item }) => {
           const s = SEVERITY[item.severity ?? 'info'] ?? SEVERITY.info;
           return (
-            <Pressable onPress={() => router.push(`/post/${item.id}`)} style={({ pressed }) => [styles.card, { backgroundColor: t.card, borderColor: t.border, opacity: pressed ? 0.9 : 1 }, Lift]}>
+            <Pressable onPress={() => router.push(`/post/${item.id}`)} style={({ pressed }) => [styles.card, { backgroundColor: t.card, borderColor: t.border, opacity: pressed ? 0.9 : 1 }]}>
               <View style={[styles.strip, { backgroundColor: s.color }]} />
               <View style={{ flex: 1, padding: 14, gap: 6 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -79,25 +80,24 @@ export default function Warnings() {
                   </View>
                   <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 12 }}>{timeAgo(item.created_at)} ago</Text>
                 </View>
-                <Text style={{ color: Brand.ink, fontFamily: Font.head, fontSize: 18, lineHeight: 23 }}>{item.title}</Text>
+                <Text style={{ color: t.text, fontFamily: Font.bodyBold, fontSize: 16, lineHeight: 22 }}>{item.title}</Text>
                 <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 14, lineHeight: 20 }} numberOfLines={2}>{item.summary}</Text>
               </View>
             </Pressable>
           );
         }}
-        ListEmptyComponent={loading ? <Loading /> : <Empty icon="megaphone-outline" title="All quiet for now" body="Moderators post warnings here when a new scam starts spreading." />}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={Brand.coral} colors={[Brand.coral]} />}
+        ListEmptyComponent={loading ? <Loading /> : <Empty icon="notifications-outline" title="No active alerts" body="Moderators post warnings here when a new scam starts spreading." />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={Brand.ink} colors={[Brand.ink]} />}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  kicker: { color: Brand.coralDeep, fontFamily: Font.bodyBold, fontSize: 12, letterSpacing: 1.2 },
-  big: { color: Brand.ink, fontFamily: Font.head, fontSize: 34, lineHeight: 40 },
-  help: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginBottom: 16, padding: 14, borderRadius: Radius.xl },
-  helpIcon: { width: 44, height: 44, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  card: { flexDirection: 'row', marginHorizontal: 16, marginBottom: 12, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  strip: { width: 6 },
-  tag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 3, borderRadius: Radius.pill },
+  big: { color: Brand.ink, fontFamily: Font.head, fontSize: 26, lineHeight: 32, letterSpacing: -0.5 },
+  help: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, padding: 14, borderRadius: Radius.xl, borderWidth: 1 },
+  helpIcon: { width: 40, height: 40, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
+  card: { flexDirection: 'row', marginHorizontal: 16, marginBottom: 10, borderRadius: Radius.xl, borderWidth: 1, overflow: 'hidden' },
+  strip: { width: 4 },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 2, borderRadius: Radius.sm },
 });

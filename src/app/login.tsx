@@ -36,8 +36,9 @@ export default function Login() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
         <Image source={require('@/assets/images/logo-on-light.png')} style={styles.logo} contentFit="contain" />
-        <Text style={{ color: t.textMuted, textAlign: 'center', fontSize: 16, lineHeight: 22, marginBottom: 18, fontFamily: Font.body }}>
-          Real scam stories, shared so you can spot the next one in time.
+        <Text style={{ color: t.text, textAlign: 'center', fontSize: 22, fontFamily: Font.head, letterSpacing: -0.4, marginTop: 8 }}>Sign in</Text>
+        <Text style={{ color: t.textMuted, textAlign: 'center', fontSize: 14, lineHeight: 20, marginBottom: 14, fontFamily: Font.body }}>
+          Verified scam reports from people across India.
         </Text>
         <Field placeholder="User ID or email" value={identifier} onChangeText={setIdentifier} autoCapitalize="none" autoCorrect={false} autoComplete="username" textContentType="username" />
         <View>
@@ -47,7 +48,7 @@ export default function Login() {
           </Pressable>
         </View>
         {error && <Text style={{ color: t.danger, textAlign: 'center', fontFamily: Font.bodyMedium }}>{error}</Text>}
-        <Button title="Log in" onPress={submit} loading={loading} disabled={!identifier || password.length < 1} style={{ marginTop: 6 }} />
+        <Button title="Sign in" onPress={submit} loading={loading} disabled={!identifier || password.length < 1} style={{ marginTop: 6 }} />
         <View style={styles.or}>
           <View style={[styles.line, { backgroundColor: t.border }]} />
           <Text style={{ color: t.textMuted, fontFamily: Font.bodyBold, fontSize: 13 }}>OR</Text>
@@ -62,7 +63,7 @@ export default function Login() {
 
 const styles = StyleSheet.create({
   wrap: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 12 },
-  logo: { width: 240, height: 56, alignSelf: 'center', marginBottom: 4 },
+  logo: { width: 180, height: 42, alignSelf: 'center' },
   show: { position: 'absolute', right: 14, top: 0, bottom: 0, justifyContent: 'center' },
   or: { flexDirection: 'row', alignItems: 'center', gap: 14, marginVertical: 10 },
   line: { flex: 1, height: StyleSheet.hairlineWidth },
