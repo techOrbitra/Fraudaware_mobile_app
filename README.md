@@ -2,15 +2,14 @@
 
 The FraudAware app for **Android** (first) and **iOS**: real scam stories shared by the community so others can spot scams in time. One codebase built with **Expo SDK 58 (React Native 0.88, TypeScript, Expo Router)**. It talks to the same Node API as the website (`Fraud_Aware/backend`).
 
-## Design: "Deep and clear"
+## Design: "White and black"
 
-Pure white pages under a deep navy header, with strong colours that each have a job:
-
-- Navy for the header, main buttons and the selected tab. Coral for the Report button, 1930 and selection marks. Crimson for danger.
-- The 19 scam types use one deep colour per family: green for money, blue for digital, amber-brown for work, plum for people, slate for other.
+- Light theme: pure white everywhere with black text and buttons. Dark theme: pure black everywhere with white text and buttons. No tinted surfaces; thin borders separate things.
+- The theme follows the phone. People can fix it to Light or Dark in Profile > Settings > Appearance, and the choice is remembered.
+- Colour is only a signal: red for danger, money lost and the 1930 helpline, amber for warnings, green for safe. The logo keeps its own colours.
 - Home is for reports: only a search bar, one advisory line and the sort tabs sit above the first one. Scam guides and community figures live in Check.
 - Font: **Inter** throughout. Docked tab bar with labels.
-- Colours and families are defined in `src/lib/theme.ts`; the shared header is `Band` in `src/components/ui.tsx`.
+- Both palettes are in `src/lib/theme.ts`. Use `useTheme()` for colours and `themed()` for style sheets that need them; never hard-code a colour in a screen.
 
 ## Screens
 

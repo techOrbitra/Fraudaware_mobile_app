@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { PostCard } from '@/components/post-card';
 import { Empty, Loading } from '@/components/ui';
 import { api } from '@/lib/api';
 import { CONTACTS } from '@/lib/format';
-import { Brand, Font, Radius, useTheme } from '@/lib/theme';
+import { Font, Radius, useTheme, themed } from '@/lib/theme';
 import type { Post } from '@/lib/types';
 
 const SECTIONS = [
@@ -19,6 +19,7 @@ const SECTIONS = [
 
 export default function PostScreen() {
   const t = useTheme();
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [post, setPost] = useState<Post | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -49,12 +50,12 @@ export default function PostScreen() {
           <Text style={{ color: t.textMuted, fontFamily: Font.body }}>Contacted via <Text style={{ color: t.text, fontFamily: Font.bodyBold }}>{CONTACTS[post.contact_method] ?? post.contact_method}</Text></Text>
         )}
         {flags.length > 0 && (
-          <View style={[styles.box, { backgroundColor: t.card, borderWidth: 1, borderColor: t.border, borderLeftWidth: 4, borderLeftColor: Brand.coralDeep }]}>
-            <Text style={[styles.h, { color: Brand.ink }]}>Warning signs</Text>
+          <View style={[styles.box, { backgroundColor: t.card, borderWidth: 1, borderColor: t.border, borderLeftWidth: 4, borderLeftColor: t.danger }]}>
+            <Text style={[styles.h, { color: t.text }]}>Warning signs</Text>
             {flags.map((f) => (
               <View key={f} style={{ flexDirection: 'row', gap: 8 }}>
-                <Ionicons name="alert-circle-outline" size={17} color={Brand.coralDeep} style={{ marginTop: 2 }} />
-                <Text style={{ color: Brand.ink, flex: 1, lineHeight: 22, fontFamily: Font.body, fontSize: 15 }}>{f}</Text>
+                <Ionicons name="alert-circle-outline" size={17} color={t.danger} style={{ marginTop: 2 }} />
+                <Text style={{ color: t.text, flex: 1, lineHeight: 22, fontFamily: Font.body, fontSize: 15 }}>{f}</Text>
               </View>
             ))}
           </View>
@@ -63,10 +64,10 @@ export default function PostScreen() {
           post.links.map((l) => (
             <Pressable key={l} onPress={() => Linking.openURL(l)} style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
               <Ionicons name="link" size={16} color={t.link} />
-              <Text style={{ color: t.link, fontFamily: Font.bodyMedium }} numberOfLines={1}>{l}</Text>
+              <Text style={{ color: t.link, textDecorationLine: 'underline', fontFamily: Font.bodyMedium }} numberOfLines={1}>{l}</Text>
             </Pressable>
           ))}
-        <View style={[styles.box, { backgroundColor: t.surface2 }]}>
+        <View style={[styles.box, { borderWidth: 1, borderColor: t.border }]}>
           <Text style={{ color: t.textMuted, fontSize: 13, lineHeight: 19, fontFamily: Font.body }}>
             This is a user-submitted experience and has not been verified by FraudAware. If you lost money, call the cyber helpline 1930 or report at cybercrime.gov.in.
           </Text>
@@ -76,7 +77,7 @@ export default function PostScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  h: { fontFamily: Font.bodyBold, fontSize: 16, marginBottom: 4, color: Brand.ink },
+const useStyles = themed((t) => ({
+  h: { fontFamily: Font.bodyBold, fontSize: 16, marginBottom: 4, color: t.text },
   box: { padding: 14, borderRadius: Radius.xl, gap: 8 },
-});
+}));

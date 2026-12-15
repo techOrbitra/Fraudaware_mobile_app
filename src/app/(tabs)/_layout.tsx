@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Brand, Font, Radius, useTheme } from '@/lib/theme';
+import { Font, Radius, useTheme, themed } from '@/lib/theme';
 
 const TABS: Record<string, { on: keyof typeof Ionicons.glyphMap; off: keyof typeof Ionicons.glyphMap; label: string }> = {
   index: { on: 'home', off: 'home-outline', label: 'Home' },
@@ -17,6 +17,7 @@ const TABS: Record<string, { on: keyof typeof Ionicons.glyphMap; off: keyof type
 /** Docked tab bar with labels; "Report" sits in the middle as the one filled button. */
 function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const t = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { backgroundColor: t.card, borderTopColor: t.border, paddingBottom: Math.max(insets.bottom, 8) }]}>
@@ -34,12 +35,12 @@ function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
           <Pressable key={route.key} onPress={onPress} style={styles.item} accessibilityRole="tab" accessibilityLabel={report ? 'Report a scam' : tab.label} accessibilityState={{ selected: focused }}>
             {report ? (
               <View style={styles.report}>
-                <Ionicons name="add" size={22} color="#fff" />
+                <Ionicons name="add" size={22} color={t.onPrimary} />
               </View>
             ) : (
-              <Ionicons name={focused ? tab.on : tab.off} size={22} color={focused ? Brand.deep : t.textFaint} />
+              <Ionicons name={focused ? tab.on : tab.off} size={22} color={focused ? t.primary : t.textFaint} />
             )}
-            <Text style={{ fontFamily: focused ? Font.bodyBold : Font.bodyMedium, fontSize: 11, color: focused || report ? Brand.deep : t.textFaint }}>{tab.label}</Text>
+            <Text style={{ fontFamily: focused ? Font.bodyBold : Font.bodyMedium, fontSize: 11, color: focused || report ? t.primary : t.textFaint }}>{tab.label}</Text>
           </Pressable>
         );
       })}
@@ -59,8 +60,8 @@ export default function TabsLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((t) => ({
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', borderTopWidth: 1, paddingTop: 8 },
   item: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 3, height: 50 },
-  report: { width: 46, height: 30, borderRadius: Radius.md, backgroundColor: Brand.coral, alignItems: 'center', justifyContent: 'center' },
-});
+  report: { width: 46, height: 30, borderRadius: Radius.md, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' },
+}));

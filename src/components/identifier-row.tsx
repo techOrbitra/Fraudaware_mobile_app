@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { IDENTIFIER_LABELS, rupees, timeAgo } from '@/lib/format';
-import { Brand, Font, Radius, useTheme } from '@/lib/theme';
+import { Font, Radius, useTheme } from '@/lib/theme';
 import type { Identifier } from '@/lib/types';
 
 const ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
@@ -19,8 +19,8 @@ export function IdentifierRow({ i }: { i: Identifier }) {
     <Pressable
       onPress={() => router.push(`/check/${i.id}`)}
       style={({ pressed }) => [styles.row, { backgroundColor: t.card, borderColor: t.border, opacity: pressed ? 0.85 : 1 }]}>
-      <View style={[styles.icon, { backgroundColor: Brand.blush }]}>
-        <Ionicons name={ICONS[i.type] ?? 'alert-circle-outline'} size={18} color={Brand.coralDeep} />
+      <View style={[styles.icon, { borderWidth: 1, borderColor: t.border }]}>
+        <Ionicons name={ICONS[i.type] ?? 'alert-circle-outline'} size={18} color={t.danger} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ color: t.text, fontFamily: Font.bodyBold, fontSize: 14 }} numberOfLines={1}>{i.display}</Text>
@@ -29,7 +29,7 @@ export function IdentifierRow({ i }: { i: Identifier }) {
         </Text>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
-        <Text style={{ color: Brand.coralDeep, fontFamily: Font.head, fontSize: 16 }}>{i.reports}</Text>
+        <Text style={{ color: t.danger, fontFamily: Font.head, fontSize: 16 }}>{i.reports}</Text>
         <Text style={{ color: t.textMuted, fontFamily: Font.bodyMedium, fontSize: 11 }}>{i.reports === 1 ? 'report' : 'reports'}</Text>
       </View>
     </Pressable>

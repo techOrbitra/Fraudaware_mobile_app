@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { mediaUrl } from '@/lib/api';
 import { category } from '@/lib/format';
-import { Brand, Family, Font, Lift, Radius, useTheme } from '@/lib/theme';
+import { Font, Radius, useTheme } from '@/lib/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -27,7 +27,7 @@ export function Icon({ name, size = 24, color, style }: { name: IconName; size?:
 }
 
 /** Square header button holding one icon. */
-export function IconButton({ name, onPress, color, label, tone = 'card' }: { name: IconName; onPress?: () => void; color?: string; label: string; tone?: 'card' | 'plain' | 'deep' }) {
+export function IconButton({ name, onPress, color, label, tone = 'card' }: { name: IconName; onPress?: () => void; color?: string; label: string; tone?: 'card' | 'plain' }) {
   const t = useTheme();
   return (
     <Pressable
@@ -38,25 +38,25 @@ export function IconButton({ name, onPress, color, label, tone = 'card' }: { nam
       style={({ pressed }) => [
         { width: 40, height: 40, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 },
         tone === 'card' && { backgroundColor: t.card, borderWidth: 1, borderColor: t.border },
-        tone === 'deep' && { backgroundColor: Brand.deepSoft },
       ]}>
-      <Ionicons name={name} size={20} color={color ?? (tone === 'deep' ? Brand.onDeep : t.text)} />
+      <Ionicons name={name} size={20} color={color ?? t.text} />
     </Pressable>
   );
 }
 
-/** Deep navy header shared by every tab. */
+/** Header shared by every tab. */
 export function Band({ title, subtitle, right, children }: { title?: string; subtitle?: string; right?: ReactNode; children?: ReactNode }) {
+  const t = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ backgroundColor: Brand.deep, paddingTop: insets.top + 10, paddingBottom: 16, paddingHorizontal: 16 }}>
+    <View style={{ backgroundColor: t.bg, borderBottomWidth: 1, borderBottomColor: t.border, paddingTop: insets.top + 10, paddingBottom: 16, paddingHorizontal: 16 }}>
       {title && (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 }}>
-          <Text accessibilityRole="header" style={{ color: Brand.onDeep, fontFamily: Font.head, fontSize: 24, letterSpacing: -0.5 }}>{title}</Text>
+          <Text accessibilityRole="header" style={{ color: t.text, fontFamily: Font.head, fontSize: 24, letterSpacing: -0.5 }}>{title}</Text>
           {right}
         </View>
       )}
-      {subtitle && <Text style={{ color: Brand.onDeepMuted, fontFamily: Font.body, fontSize: 14, lineHeight: 20 }}>{subtitle}</Text>}
+      {subtitle && <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 14, lineHeight: 20 }}>{subtitle}</Text>}
       {children}
     </View>
   );
@@ -99,28 +99,29 @@ export function Label({ children, color, style }: { children: ReactNode; color?:
 export function Avatar({ uri, name, size = 36 }: { uri?: string | null; name?: string; size?: number }) {
   const t = useTheme();
   const src = mediaUrl(uri);
-  if (src) return <Image source={src} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: t.surface2 }} contentFit="cover" />;
+  if (src) return <Image source={src} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: t.pressed }} contentFit="cover" />;
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Brand.deep, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: Brand.onDeep, fontFamily: Font.headSemi, fontSize: size * 0.4 }}>{(name?.[0] ?? '?').toUpperCase()}</Text>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ color: t.onPrimary, fontFamily: Font.headSemi, fontSize: size * 0.4 }}>{(name?.[0] ?? '?').toUpperCase()}</Text>
     </View>
   );
 }
 
-/** Square mark for a scam category: a white icon on its family's deep colour. */
+/** Outlined square mark for a scam category. */
 export function CategoryMark({ id, size = 40 }: { id?: string | null; size?: number }) {
+  const t = useTheme();
   const c = category(id);
   return (
-    <View style={{ width: size, height: size, borderRadius: Radius.lg, backgroundColor: Family[c.family], alignItems: 'center', justifyContent: 'center' }}>
-      <Ionicons name={c.icon} size={Math.round(size * 0.5)} color="#FFFFFF" />
+    <View style={{ width: size, height: size, borderRadius: Radius.lg, borderWidth: 1, borderColor: t.border, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name={c.icon} size={Math.round(size * 0.5)} color={t.text} />
     </View>
   );
 }
 
-/** White panel with a thin border. */
-export function Card({ children, style, onPress, tint }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; tint?: string }) {
+/** Panel with a thin border. */
+export function Card({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
   const t = useTheme();
-  const base = [styles.card, { backgroundColor: tint ?? t.card, borderColor: tint ? 'transparent' : t.border }, !tint && Lift, style];
+  const base = [styles.card, { backgroundColor: t.card, borderColor: t.border }, style];
   if (!onPress) return <View style={base}>{children}</View>;
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [...base, pressed && { opacity: 0.85 }]}>
@@ -129,21 +130,22 @@ export function Card({ children, style, onPress, tint }: { children: ReactNode; 
   );
 }
 
-/** A number with a label under it, for use on the deep header. */
+/** A number with a label under it. */
 export function Stat({ value, label }: { value: string; label: string }) {
+  const t = useTheme();
   return (
     <View style={{ flex: 1, gap: 2 }}>
-      <Text style={{ color: Brand.onDeep, fontFamily: Font.head, fontSize: 20, letterSpacing: -0.4 }} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
-      <Text style={{ color: Brand.onDeepMuted, fontFamily: Font.bodyMedium, fontSize: 12 }} numberOfLines={1}>{label}</Text>
+      <Text style={{ color: t.text, fontFamily: Font.head, fontSize: 20, letterSpacing: -0.4 }} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+      <Text style={{ color: t.textMuted, fontFamily: Font.bodyMedium, fontSize: 12 }} numberOfLines={1}>{label}</Text>
     </View>
   );
 }
 
-export function Pill({ label, icon, tint, color, onPress, small }: { label: string; icon?: IconName | string; tint?: string; color?: string; onPress?: () => void; small?: boolean }) {
+export function Pill({ label, icon, color, onPress, small }: { label: string; icon?: IconName | string; color?: string; onPress?: () => void; small?: boolean }) {
   const t = useTheme();
   const isIcon = icon && /^[a-z-]+$/.test(icon);
   const inner = (
-    <View style={[styles.pill, { backgroundColor: tint ?? t.surface2, paddingVertical: small ? 3 : 5, paddingHorizontal: small ? 8 : 10 }]}>
+    <View style={[styles.pill, { borderColor: color ?? t.border, paddingVertical: small ? 3 : 5, paddingHorizontal: small ? 8 : 10 }]}>
       {isIcon ? <Ionicons name={icon as IconName} size={small ? 12 : 13} color={color ?? t.text} /> : null}
       <Text style={{ color: color ?? t.text, fontFamily: Font.bodyBold, fontSize: small ? 11 : 12 }} numberOfLines={1}>{label}</Text>
     </View>
@@ -156,13 +158,13 @@ export function Button({ title, onPress, loading, disabled, variant = 'primary',
   onPress?: () => void;
   loading?: boolean;
   disabled?: boolean;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'accent';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   icon?: IconName;
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
-  const bg = variant === 'primary' ? t.primary : variant === 'accent' ? Brand.coral : variant === 'danger' ? Brand.coralDeep : variant === 'secondary' ? t.card : 'transparent';
-  const fg = variant === 'primary' || variant === 'danger' || variant === 'accent' ? '#FFFFFF' : variant === 'ghost' ? t.link : t.text;
+  const bg = variant === 'primary' ? t.primary : variant === 'danger' ? t.danger : variant === 'secondary' ? t.card : 'transparent';
+  const fg = variant === 'primary' || variant === 'danger' ? t.onPrimary : variant === 'ghost' ? t.link : t.text;
   return (
     <Pressable
       onPress={onPress}
@@ -205,7 +207,7 @@ export function Segmented<K extends string>({ options, value, onChange }: { opti
       {options.map((o) => {
         const on = o.key === value;
         return (
-          <Pressable key={o.key} onPress={() => onChange(o.key)} style={[styles.segmentItem, { borderBottomColor: on ? Brand.coral : 'transparent' }]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+          <Pressable key={o.key} onPress={() => onChange(o.key)} style={[styles.segmentItem, { borderBottomColor: on ? t.primary : 'transparent' }]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
             <Text style={{ color: on ? t.text : t.textMuted, fontFamily: on ? Font.bodyBold : Font.bodyMedium, fontSize: 14 }}>{o.label}</Text>
           </Pressable>
         );
@@ -244,16 +246,17 @@ export function Empty({ icon, title, body, action }: { icon: IconName; title: st
 }
 
 export function Loading() {
+  const t = useTheme();
   return (
     <View style={{ padding: 40, alignItems: 'center' }}>
-      <ActivityIndicator color={Brand.ink} />
+      <ActivityIndicator color={t.text} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: { borderRadius: Radius.xl, borderWidth: 1, padding: 16 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: Radius.sm, alignSelf: 'flex-start' },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: Radius.sm, borderWidth: 1, alignSelf: 'flex-start' },
   field: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: Radius.lg, borderWidth: 1, paddingHorizontal: 14 },
   segment: { flexDirection: 'row', borderBottomWidth: 1, gap: 22 },
   segmentItem: { paddingVertical: 11, borderBottomWidth: 3, marginBottom: -1 },

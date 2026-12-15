@@ -1,19 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { IdentifierRow } from '@/components/identifier-row';
 import { PostRow } from '@/components/post-card';
 import { Band, Button, CategoryMark, Empty, Loading, SectionTitle, Stat } from '@/components/ui';
 import { api } from '@/lib/api';
 import { CATEGORIES, category, compact, rupees } from '@/lib/format';
-import { Brand, Family, Font, Radius, TAB_SPACE, useTheme } from '@/lib/theme';
+import { Font, Radius, TAB_SPACE, useTheme, themed } from '@/lib/theme';
 import type { Identifier, Post, Story } from '@/lib/types';
 
 /** Check a number, UPI ID or link, then learn about and browse the scam types. */
 export default function Check() {
   const t = useTheme();
+  const styles = useStyles();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<string | undefined>();
   const [posts, setPosts] = useState<Post[]>([]);
@@ -63,12 +64,12 @@ export default function Check() {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Band title="Scam check" subtitle="Search community reports before you pay or reply.">
         <View style={styles.search}>
-          <Ionicons name="search" size={19} color={Brand.deep} />
+          <Ionicons name="search" size={19} color={t.primary} />
           <TextInput
             value={q}
             onChangeText={setQ}
             placeholder="Number, UPI ID, email or link"
-            placeholderTextColor={Brand.mute}
+            placeholderTextColor={t.textMuted}
             style={styles.input}
             returnKeyType="search"
             autoCapitalize="none"
@@ -76,7 +77,7 @@ export default function Check() {
           />
           {q.length > 0 && (
             <Pressable onPress={() => { setQ(''); Keyboard.dismiss(); }} hitSlop={10} accessibilityLabel="Clear">
-              <Ionicons name="close-circle" size={20} color={Brand.mute} />
+              <Ionicons name="close-circle" size={20} color={t.textMuted} />
             </Pressable>
           )}
         </View>
@@ -92,10 +93,10 @@ export default function Check() {
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_SPACE }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         {/* Verdict */}
         {query.length >= 3 && !loading && (
-          <View style={[styles.verdict, { backgroundColor: matches.length ? Brand.blush : Brand.mint }]}>
-            <Ionicons name={matches.length ? 'warning' : 'checkmark-circle'} size={26} color={matches.length ? Brand.coralDeep : Brand.leaf} />
+          <View style={[styles.verdict, { borderColor: matches.length ? t.danger : t.safe }]}>
+            <Ionicons name={matches.length ? 'warning' : 'checkmark-circle'} size={26} color={matches.length ? t.danger : t.safe} />
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ color: matches.length ? Brand.coralDeep : Brand.leaf, fontFamily: Font.bodyBold, fontSize: 16 }}>
+              <Text style={{ color: matches.length ? t.danger : t.safe, fontFamily: Font.bodyBold, fontSize: 16 }}>
                 {matches.length ? `High risk: reported ${matches.reduce((n, m) => n + (m.reports || 1), 0)} times` : 'No reports found'}
               </Text>
               <Text style={{ color: t.text, fontFamily: Font.body, fontSize: 13, lineHeight: 19 }}>
@@ -138,8 +139,8 @@ export default function Check() {
                         onPress={() => router.push(`/story/${g.category}`)}
                         accessibilityRole="button"
                         accessibilityLabel={`Scam guide: ${c.label}`}
-                        style={({ pressed }) => [styles.guide, { backgroundColor: Family[c.family], opacity: pressed ? 0.85 : 1 }]}>
-                        <Ionicons name={c.icon} size={24} color="#fff" />
+                        style={({ pressed }) => [styles.guide, { opacity: pressed ? 0.85 : 1 }]}>
+                        <Ionicons name={c.icon} size={24} color={t.text} />
                         <View style={{ gap: 4 }}>
                           <Text style={styles.guideTitle} numberOfLines={3}>{c.label}</Text>
                           <Text style={styles.guideMeta}>{g.stories} {g.stories === 1 ? 'report' : 'reports'}</Text>
@@ -166,16 +167,16 @@ export default function Check() {
   );
 }
 
-const styles = StyleSheet.create({
-  search: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: Brand.white, borderRadius: Radius.lg, paddingHorizontal: 14, marginTop: 12 },
-  input: { flex: 1, color: Brand.ink, fontFamily: Font.body, fontSize: 15, height: 46, paddingVertical: 0 },
+const useStyles = themed((t) => ({
+  search: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: t.border, borderRadius: Radius.lg, paddingHorizontal: 14, marginTop: 12 },
+  input: { flex: 1, color: t.text, fontFamily: Font.body, fontSize: 15, height: 46, paddingVertical: 0 },
   stats: { flexDirection: 'row', gap: 12, marginTop: 16 },
-  verdict: { flexDirection: 'row', gap: 12, alignItems: 'center', marginHorizontal: 16, marginTop: 16, padding: 14, borderRadius: Radius.xl },
+  verdict: { flexDirection: 'row', gap: 12, alignItems: 'center', marginHorizontal: 16, marginTop: 16, padding: 14, borderRadius: Radius.xl, borderWidth: 1 },
   guides: { paddingHorizontal: 16, gap: 10 },
-  guide: { width: 148, height: 148, borderRadius: Radius.xl, padding: 14, justifyContent: 'space-between' },
-  guideTitle: { color: '#fff', fontFamily: Font.bodyBold, fontSize: 14, lineHeight: 19 },
-  guideMeta: { color: '#fff', fontFamily: Font.bodyMedium, fontSize: 12 },
+  guide: { width: 148, height: 140, borderWidth: 1, borderColor: t.border, borderRadius: Radius.xl, padding: 14, justifyContent: 'space-between' },
+  guideTitle: { color: t.text, fontFamily: Font.bodyBold, fontSize: 14, lineHeight: 19 },
+  guideMeta: { color: t.textMuted, fontFamily: Font.bodyMedium, fontSize: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 18, paddingHorizontal: 8 },
   gridItem: { width: '25%', alignItems: 'center', gap: 7, paddingHorizontal: 4 },
   gridTitle: { fontFamily: Font.bodyMedium, fontSize: 12, lineHeight: 16, textAlign: 'center' },
-});
+}));

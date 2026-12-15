@@ -7,7 +7,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { Avatar, Button, Field } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { Brand, Font, useTheme } from '@/lib/theme';
+import { Font, useTheme } from '@/lib/theme';
 
 export default function Register() {
   const t = useTheme();
@@ -52,8 +52,8 @@ export default function Register() {
       <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
         <Pressable onPress={pick} style={{ alignSelf: 'center', marginBottom: 8 }}>
           <Avatar uri={avatar?.uri} name={username || '+'} size={96} />
-          <View style={[styles.cam, { backgroundColor: Brand.ink, borderColor: t.bg }]}>
-            <Ionicons name="camera" size={14} color="#fff" />
+          <View style={[styles.cam, { backgroundColor: t.text, borderColor: t.bg }]}>
+            <Ionicons name="camera" size={14} color={t.onPrimary} />
           </View>
         </Pressable>
         <Field icon="at" placeholder="User ID (e.g. riya.safe)" value={username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} />

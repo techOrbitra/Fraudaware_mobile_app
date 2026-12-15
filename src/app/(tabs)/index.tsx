@@ -2,13 +2,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, useScrollToTop } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Linking, Pressable, RefreshControl, Text, View } from 'react-native';
 
 import { PostCard } from '@/components/post-card';
 import { Band, Button, Empty, IconButton, Loading, Segmented } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { Brand, Font, Radius, TAB_SPACE, useTheme } from '@/lib/theme';
+import { Font, Radius, TAB_SPACE, useIsDark, useTheme, themed } from '@/lib/theme';
 import type { Post } from '@/lib/types';
 
 const PAGE = 10;
@@ -23,6 +23,8 @@ function mix(posts: Post[], promoted: Post[]) {
 
 export default function Home() {
   const t = useTheme();
+  const styles = useStyles();
+  const dark = useIsDark();
   const { user } = useAuth();
   const [sort, setSort] = useState<Sort>('latest');
   const [items, setItems] = useState<{ post: Post; promoted: boolean }[]>([]);
@@ -79,8 +81,8 @@ export default function Home() {
         <Pressable
           onPress={() => router.push(`/post/${latestAlert.id}`)}
           accessibilityLabel={`Latest advisory: ${latestAlert.title}`}
-          style={({ pressed }) => [styles.alert, { backgroundColor: urgent ? Brand.blush : Brand.butter, opacity: pressed ? 0.8 : 1 }]}>
-          <Ionicons name="warning" size={17} color={urgent ? Brand.coralDeep : Brand.gold} />
+          style={({ pressed }) => [styles.alert, { borderBottomColor: t.border, opacity: pressed ? 0.8 : 1 }]}>
+          <Ionicons name="warning" size={17} color={urgent ? t.danger : t.warn} />
           <Text style={{ flex: 1, color: t.text, fontFamily: Font.bodyBold, fontSize: 13 }} numberOfLines={1}>{latestAlert.title}</Text>
           <Ionicons name="chevron-forward" size={16} color={t.text} />
         </Pressable>
@@ -95,18 +97,18 @@ export default function Home() {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Band>
         <View style={styles.topbar}>
-          <Image source={require('@/assets/images/logo-on-dark.png')} style={styles.logo} contentFit="contain" contentPosition="left" accessibilityLabel="FraudAware" />
+          <Image source={dark ? require('@/assets/images/logo-on-dark.png') : require('@/assets/images/logo-on-light.png')} style={styles.logo} contentFit="contain" contentPosition="left" accessibilityLabel="FraudAware" />
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
             <Pressable onPress={() => Linking.openURL('tel:1930')} style={styles.help} accessibilityRole="button" accessibilityLabel="Call cyber crime helpline 1930">
-              <Ionicons name="call" size={14} color={Brand.onDeep} />
-              <Text style={{ color: Brand.onDeep, fontFamily: Font.bodyBold, fontSize: 14 }}>1930</Text>
+              <Ionicons name="call" size={14} color={t.danger} />
+              <Text style={{ color: t.danger, fontFamily: Font.bodyBold, fontSize: 14 }}>1930</Text>
             </Pressable>
-            <IconButton tone="deep" name="bookmark-outline" label="Saved" onPress={() => router.push(user ? '/saved' : '/login')} />
+            <IconButton name="bookmark-outline" label="Saved" onPress={() => router.push(user ? '/saved' : '/login')} />
           </View>
         </View>
         <Pressable onPress={() => router.navigate('/explore')} accessibilityRole="button" style={styles.search}>
-          <Ionicons name="search" size={19} color={Brand.deep} />
-          <Text style={{ color: Brand.mute, fontFamily: Font.body, fontSize: 15 }} numberOfLines={1}>Check a number, UPI ID or link</Text>
+          <Ionicons name="search" size={19} color={t.primary} />
+          <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 15 }} numberOfLines={1}>Check a number, UPI ID or link</Text>
         </Pressable>
       </Band>
       <FlatList
@@ -128,17 +130,17 @@ export default function Home() {
         contentContainerStyle={{ paddingBottom: TAB_SPACE }}
         onEndReached={loadMore}
         onEndReachedThreshold={0.6}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={Brand.deep} colors={[Brand.deep]} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={t.primary} colors={[t.primary]} />}
         windowSize={7}
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((t) => ({
   topbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 40 },
   logo: { width: 152, height: 34, marginLeft: -6 },
-  help: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 40, borderRadius: Radius.lg, backgroundColor: Brand.coral },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 46, marginTop: 14, paddingHorizontal: 14, borderRadius: Radius.lg, backgroundColor: Brand.white },
-  alert: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, height: 44 },
-});
+  help: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 40, borderRadius: Radius.lg, borderWidth: 1, borderColor: t.danger },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 46, marginTop: 14, paddingHorizontal: 14, borderRadius: Radius.lg, borderWidth: 1, borderColor: t.border },
+  alert: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, height: 44, borderBottomWidth: 1 },
+}));

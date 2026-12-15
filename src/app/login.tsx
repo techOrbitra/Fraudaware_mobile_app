@@ -6,10 +6,11 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { Button, Field } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { Font, useTheme } from '@/lib/theme';
+import { Font, useIsDark, useTheme } from '@/lib/theme';
 
 export default function Login() {
   const t = useTheme();
+  const dark = useIsDark();
   const { signIn } = useAuth();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -35,7 +36,7 @@ export default function Login() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
-        <Image source={require('@/assets/images/logo-on-light.png')} style={styles.logo} contentFit="contain" />
+        <Image source={dark ? require('@/assets/images/logo-on-dark.png') : require('@/assets/images/logo-on-light.png')} style={styles.logo} contentFit="contain" />
         <Text style={{ color: t.text, textAlign: 'center', fontSize: 22, fontFamily: Font.head, letterSpacing: -0.4, marginTop: 8 }}>Sign in</Text>
         <Text style={{ color: t.textMuted, textAlign: 'center', fontSize: 14, lineHeight: 20, marginBottom: 14, fontFamily: Font.body }}>
           Verified scam reports from people across India.

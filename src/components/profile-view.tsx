@@ -4,7 +4,7 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'rea
 
 import { api } from '@/lib/api';
 import { compact } from '@/lib/format';
-import { Brand, Font, Radius, useTheme } from '@/lib/theme';
+import { Font, Radius, useTheme } from '@/lib/theme';
 import type { Post, User, UserStats } from '@/lib/types';
 
 import { PostRow } from './post-card';
@@ -64,7 +64,7 @@ export function ProfileView({ username, actions, topBar, bottomSpace = 40, isMe 
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Text style={{ color: t.text, fontFamily: Font.head, fontSize: 20, letterSpacing: -0.3 }} numberOfLines={1}>{user.username}</Text>
-              {user.role === 'admin' && <Ionicons name="shield-checkmark" size={16} color={Brand.leaf} />}
+              {user.role === 'admin' && <Ionicons name="shield-checkmark" size={16} color={t.safe} />}
             </View>
             <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 13 }}>
               {user.role === 'admin' ? 'FraudAware moderator' : 'Community member'}
@@ -109,7 +109,7 @@ export function ProfileView({ username, actions, topBar, bottomSpace = 40, isMe 
           body={tab === 'posts' ? 'Stories shared will show up here.' : 'Stories reposted to warn others will show up here.'}
         />
       }
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={Brand.ink} colors={[Brand.ink]} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={t.text} colors={[t.text]} />}
     />
   );
 }

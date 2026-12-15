@@ -7,13 +7,14 @@ import { Avatar, Empty, Loading } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { timeAgo } from '@/lib/format';
-import { Brand, Font, Radius, useTheme } from '@/lib/theme';
+import { Font, Radius, useTheme, themed } from '@/lib/theme';
 import type { Comment } from '@/lib/types';
 
 const QUICK = ['Stay safe', 'Thanks for sharing', 'Same happened to me', 'Call 1930'];
 
 export default function Comments() {
   const t = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user, requireAuth } = useAuth();
@@ -68,7 +69,7 @@ export default function Comments() {
       <View style={[styles.quick, { borderTopColor: t.border }]}>
         {QUICK.map((e) => (
           <Pressable key={e} onPress={() => setBody((b) => (b ? b + ' ' : '') + e)} hitSlop={6}>
-            <Text style={{ fontSize: 13, color: Brand.ink, fontFamily: Font.bodyMedium, backgroundColor: '#fff', borderWidth: 1, borderColor: '#DCE2F0', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, overflow: 'hidden' }}>{e}</Text>
+            <Text style={{ fontSize: 13, color: t.text, fontFamily: Font.bodyMedium, backgroundColor: t.bg, borderWidth: 1, borderColor: t.border, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, overflow: 'hidden' }}>{e}</Text>
           </Pressable>
         ))}
       </View>
@@ -86,7 +87,7 @@ export default function Comments() {
           />
           {body.trim().length > 0 && (
             <Pressable onPress={send} disabled={sending}>
-              <Text style={{ color: Brand.coralDeep, fontFamily: Font.bodyBold, opacity: sending ? 0.5 : 1 }}>Post</Text>
+              <Text style={{ color: t.text, fontFamily: Font.bodyBold, opacity: sending ? 0.5 : 1 }}>Post</Text>
             </Pressable>
           )}
         </View>
@@ -95,9 +96,9 @@ export default function Comments() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((t) => ({
   row: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
   quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth },
   composer: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 4 },
-  input: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderWidth: 1.5, borderRadius: Radius.xl, paddingHorizontal: 14, gap: 8 },
-});
+  input: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: t.bg, borderWidth: 1.5, borderRadius: Radius.xl, paddingHorizontal: 14, gap: 8 },
+}));

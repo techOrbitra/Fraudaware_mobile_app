@@ -5,17 +5,30 @@ import { ProfileButton, ProfileView } from '@/components/profile-view';
 import { useSheet } from '@/components/sheet';
 import { Band, Button, Empty, IconButton } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { TAB_SPACE, useTheme } from '@/lib/theme';
+import { setThemeMode, TAB_SPACE, useTheme, useThemeMode, type ThemeMode } from '@/lib/theme';
+
+const MODES: Record<ThemeMode, string> = { system: 'Same as phone', light: 'Light', dark: 'Dark' };
 
 export default function Me() {
   const t = useTheme();
+  const mode = useThemeMode();
   const sheet = useSheet();
   const { user, signOut } = useAuth();
+
+  const appearance = {
+    label: `Appearance: ${MODES[mode]}`,
+    onPress: () =>
+      sheet({
+        title: 'Appearance',
+        options: (Object.keys(MODES) as ThemeMode[]).map((m) => ({ label: MODES[m], selected: m === mode, onPress: () => setThemeMode(m) })),
+      }),
+  };
+  const guestMenu = () => sheet({ options: [appearance, { label: 'Server', onPress: () => router.push('/server') }] });
 
   if (!user) {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg }}>
-        <Band title="Profile" />
+        <Band title="Profile" right={<IconButton name="settings-outline" label="Settings" onPress={guestMenu} />} />
         <Empty
           icon="person-circle-outline"
           title="Join FraudAware"
@@ -35,6 +48,7 @@ export default function Me() {
     sheet({
       options: [
         { label: 'Saved stories', onPress: () => router.push('/saved') },
+        appearance,
         { label: 'Server', onPress: () => router.push('/server') },
         { label: 'Call cyber helpline 1930', onPress: () => Linking.openURL('tel:1930') },
         { label: 'Open cybercrime.gov.in', onPress: () => Linking.openURL('https://cybercrime.gov.in') },
@@ -48,7 +62,7 @@ export default function Me() {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Band title="Profile" right={<IconButton tone="deep" name="settings-outline" label="Settings" onPress={menu} />} />
+      <Band title="Profile" right={<IconButton name="settings-outline" label="Settings" onPress={menu} />} />
       <ProfileView
         key={user.username}
         username={user.username}

@@ -3,7 +3,7 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { Button, Card, Field, H, Segmented, T } from '@/components/ui';
 import { getApiUrl, getServerSettings, pingServer, saveServerSettings, type ServerMode, type ServerSettings } from '@/lib/api';
-import { Brand, Font, useTheme } from '@/lib/theme';
+import { Font, useTheme } from '@/lib/theme';
 
 type Check = 'idle' | 'checking' | 'ok' | 'down';
 
@@ -20,11 +20,12 @@ const MODE_HELP: Record<ServerMode, string> = {
 };
 
 function Status({ state }: { state: Check }) {
+  const t = useTheme();
   if (state === 'idle') return null;
   const map = {
-    checking: { text: 'Checking…', color: Brand.mute },
-    ok: { text: 'Working', color: Brand.leaf },
-    down: { text: 'Not reachable', color: Brand.coralDeep },
+    checking: { text: 'Checking…', color: t.textMuted },
+    ok: { text: 'Working', color: t.safe },
+    down: { text: 'Not reachable', color: t.danger },
   } as const;
   const s = map[state];
   return <Text style={{ color: s.color, fontFamily: Font.bodyBold, fontSize: 13, marginLeft: 4 }}>{s.text}</Text>;
@@ -73,7 +74,7 @@ export default function Server() {
         <T muted>Pick where the app gets stories from. Changes apply right away, no reinstall needed.</T>
       </View>
 
-      <Card tint={Brand.sky} style={{ gap: 4 }}>
+      <Card style={{ gap: 4 }}>
         <T muted size={13} bold>
           CONNECTED TO
         </T>

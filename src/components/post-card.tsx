@@ -2,12 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { memo, useState } from 'react';
-import { Alert, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, Share, Text, View } from 'react-native';
 
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { category, compact, IDENTIFIER_LABELS, rupees, timeAgo } from '@/lib/format';
-import { Brand, Font, Radius, useTheme } from '@/lib/theme';
+import { Font, Radius, useTheme, themed } from '@/lib/theme';
 import type { Post } from '@/lib/types';
 
 import { MediaStrip, VoicePlayer } from './media';
@@ -17,9 +17,9 @@ import { Avatar, CategoryMark } from './ui';
 type Counts = Pick<Post, 'liked' | 'saved' | 'reposted' | 'metoo' | 'like_count' | 'save_count' | 'repost_count' | 'metoo_count'>;
 
 const SEVERITY = {
-  critical: { tint: Brand.blush, color: Brand.berry, label: 'Urgent' },
-  warning: { tint: Brand.butter, color: Brand.gold, label: 'Warning' },
-  info: { tint: Brand.sky, color: Brand.ink, label: 'Advisory' },
+  critical: { color: 'danger' as const, label: 'Urgent' },
+  warning: { color: 'warn' as const, label: 'Warning' },
+  info: { color: 'text' as const, label: 'Advisory' },
 };
 
 /**
@@ -28,6 +28,7 @@ const SEVERITY = {
  */
 export const PostCard = memo(function PostCard({ post, promoted, full, onDeleted }: { post: Post; promoted?: boolean; full?: boolean; onDeleted?: (id: number) => void }) {
   const t = useTheme();
+  const styles = useStyles();
   const { user, requireAuth } = useAuth();
   const sheet = useSheet();
   const [s, setS] = useState<Counts>({
@@ -95,7 +96,7 @@ export const PostCard = memo(function PostCard({ post, promoted, full, onDeleted
   const open = () => !full && router.push(`/post/${post.id}`);
 
   return (
-    <View style={[styles.card, { backgroundColor: t.card, borderColor: t.surface2 }]}>
+    <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border }]}>
       {/* Byline: who shared it, what kind of scam, when */}
       <View style={styles.top}>
         <Pressable onPress={() => router.push(`/user/${post.author.username}`)} hitSlop={6}>
@@ -104,7 +105,7 @@ export const PostCard = memo(function PostCard({ post, promoted, full, onDeleted
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Text style={{ color: t.text, fontFamily: Font.bodyBold, fontSize: 14 }} numberOfLines={1}>{post.author.username}</Text>
-            {post.author.role === 'admin' && <Ionicons name="shield-checkmark" size={13} color={Brand.leaf} />}
+            {post.author.role === 'admin' && <Ionicons name="shield-checkmark" size={13} color={t.safe} />}
           </View>
           <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 12 }} numberOfLines={1}>
             {isAlert ? 'FraudAware advisory' : cat.label} · {timeAgo(post.created_at)} ago
@@ -118,13 +119,13 @@ export const PostCard = memo(function PostCard({ post, promoted, full, onDeleted
       {(isAlert || promoted || post.amplified_until) && (
         <View style={styles.tags}>
           {isAlert && (
-            <View style={[styles.tag, { backgroundColor: sev.tint }]}>
-              <Ionicons name="alert-circle" size={12} color={sev.color} />
-              <Text style={[styles.tagText, { color: sev.color }]}>{sev.label}</Text>
+            <View style={[styles.tag, { borderColor: t[sev.color] }]}>
+              <Ionicons name="alert-circle" size={12} color={t[sev.color]} />
+              <Text style={[styles.tagText, { color: t[sev.color] }]}>{sev.label}</Text>
             </View>
           )}
           {(promoted || post.amplified_until) && (
-            <View style={[styles.tag, { backgroundColor: t.surface2 }]}>
+            <View style={[styles.tag, { borderColor: t.border }]}>
               <Ionicons name="trending-up" size={12} color={t.textMuted} />
               <Text style={[styles.tagText, { color: t.textMuted }]}>Promoted</Text>
             </View>
@@ -139,10 +140,10 @@ export const PostCard = memo(function PostCard({ post, promoted, full, onDeleted
       </Pressable>
 
       {lost && (
-        <View style={[styles.facts, { backgroundColor: t.surface }]}>
+        <View style={[styles.facts, { borderColor: t.border }]}>
           <View style={{ flex: 1 }}>
             <Text style={styles.factLabel}>AMOUNT LOST</Text>
-            <Text style={[styles.factValue, { color: Brand.coralDeep }]}>{lost}</Text>
+            <Text style={[styles.factValue, { color: t.danger }]}>{lost}</Text>
           </View>
           <View style={[styles.factDivider, { backgroundColor: t.border }]} />
           <View style={{ flex: 1 }}>
@@ -158,8 +159,8 @@ export const PostCard = memo(function PostCard({ post, promoted, full, onDeleted
       {!!post.identifiers?.length && (
         <View style={styles.ids}>
           {post.identifiers.slice(0, full ? 10 : 3).map((i) => (
-            <Pressable key={i.id} onPress={() => router.push(`/check/${i.id}`)} style={[styles.idChip, { backgroundColor: t.surface, borderColor: t.border }]}>
-              <Ionicons name="alert-circle-outline" size={13} color={Brand.coralDeep} />
+            <Pressable key={i.id} onPress={() => router.push(`/check/${i.id}`)} style={[styles.idChip, { backgroundColor: t.bg, borderColor: t.border }]}>
+              <Ionicons name="alert-circle-outline" size={13} color={t.danger} />
               <Text style={{ color: t.text, fontFamily: Font.body, fontSize: 12 }} numberOfLines={1}>
                 <Text style={{ fontFamily: Font.bodyBold }}>{IDENTIFIER_LABELS[i.type] ?? i.type}</Text>  {i.display}
               </Text>
@@ -175,7 +176,7 @@ export const PostCard = memo(function PostCard({ post, promoted, full, onDeleted
         <Action icon="chatbubble-outline" label="Reply" count={post.comment_count} onPress={() => router.push(`/comments/${post.id}`)} />
         <View style={{ flex: 1 }} />
         <Pressable onPress={() => toggle('save')} hitSlop={10} accessibilityLabel={s.saved ? 'Remove from saved' : 'Save'} style={styles.iconBtn}>
-          <Ionicons name={s.saved ? 'bookmark' : 'bookmark-outline'} size={19} color={s.saved ? Brand.ink : t.textMuted} />
+          <Ionicons name={s.saved ? 'bookmark' : 'bookmark-outline'} size={19} color={s.saved ? t.text : t.textMuted} />
         </Pressable>
         <Pressable onPress={share} hitSlop={10} accessibilityLabel="Share" style={styles.iconBtn}>
           <Ionicons name="share-outline" size={19} color={t.textMuted} />
@@ -187,10 +188,11 @@ export const PostCard = memo(function PostCard({ post, promoted, full, onDeleted
 
 function Action({ icon, label, onPress, count, active }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; count?: number; active?: boolean }) {
   const t = useTheme();
+  const styles = useStyles();
   return (
     <Pressable onPress={onPress} accessibilityLabel={label} hitSlop={4} style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}>
-      <Ionicons name={icon} size={17} color={active ? Brand.ink : t.textMuted} />
-      <Text style={{ color: active ? Brand.ink : t.textMuted, fontFamily: active ? Font.bodyBold : Font.bodyMedium, fontSize: 13 }}>
+      <Ionicons name={icon} size={17} color={active ? t.text : t.textMuted} />
+      <Text style={{ color: active ? t.text : t.textMuted, fontFamily: active ? Font.bodyBold : Font.bodyMedium, fontSize: 13 }}>
         {count ? compact(count) : label}
       </Text>
     </Pressable>
@@ -200,6 +202,7 @@ function Action({ icon, label, onPress, count, active }: { icon: keyof typeof Io
 /** Compact row used in profile, saved and search lists. */
 export function PostRow({ post }: { post: Post }) {
   const t = useTheme();
+  const styles = useStyles();
   const cat = category(post.category);
   const lost = rupees(post.amount_lost);
   return (
@@ -216,16 +219,16 @@ export function PostRow({ post }: { post: Post }) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: { borderBottomWidth: 8, paddingHorizontal: 16, paddingVertical: 14 },
+const useStyles = themed((t) => ({
+  card: { borderBottomWidth: 1, paddingHorizontal: 16, paddingVertical: 14 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
   tags: { flexDirection: 'row', gap: 6, marginBottom: 8 },
-  tag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.sm },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.sm, borderWidth: 1 },
   tagText: { fontFamily: Font.bodyBold, fontSize: 11, letterSpacing: 0.2 },
   title: { fontFamily: Font.bodyBold, fontSize: 17, lineHeight: 23, letterSpacing: -0.2 },
   summary: { fontFamily: Font.body, fontSize: 14, lineHeight: 21, marginTop: 4 },
-  facts: { flexDirection: 'row', alignItems: 'center', marginTop: 12, borderRadius: Radius.lg, paddingVertical: 10, paddingHorizontal: 12 },
-  factLabel: { color: '#6F7893', fontFamily: Font.bodyBold, fontSize: 10, letterSpacing: 0.8 },
+  facts: { flexDirection: 'row', alignItems: 'center', marginTop: 12, borderRadius: Radius.lg, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 12 },
+  factLabel: { color: t.textFaint, fontFamily: Font.bodyBold, fontSize: 10, letterSpacing: 0.8 },
   factValue: { fontFamily: Font.head, fontSize: 16, marginTop: 2 },
   factDivider: { width: 1, alignSelf: 'stretch', marginHorizontal: 12 },
   ids: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
@@ -234,4 +237,4 @@ const styles = StyleSheet.create({
   action: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 4 },
   iconBtn: { padding: 4, marginLeft: 6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1 },
-});
+}));
