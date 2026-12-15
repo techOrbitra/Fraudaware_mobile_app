@@ -2,9 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Empty, Label, Loading, SectionTitle } from '@/components/ui';
+import { Band, Empty, Loading, SectionTitle } from '@/components/ui';
 import { api } from '@/lib/api';
 import { timeAgo } from '@/lib/format';
 import { Brand, Font, Radius, TAB_SPACE, useTheme } from '@/lib/theme';
@@ -19,7 +18,6 @@ const SEVERITY = {
 /** Moderator warnings about scams that are spreading now. */
 export default function Warnings() {
   const t = useTheme();
-  const insets = useSafeAreaInsets();
   const [alerts, setAlerts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -41,18 +39,13 @@ export default function Warnings() {
 
   const header = (
     <View>
-      <View style={{ paddingHorizontal: 16, paddingBottom: 14, gap: 4 }}>
-        <Label>Verified by moderators</Label>
-        <Text style={styles.big}>Alerts</Text>
-        <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 14, lineHeight: 20 }}>Active scam campaigns and what to do about them.</Text>
-      </View>
-      <Pressable onPress={() => Linking.openURL('tel:1930')} style={({ pressed }) => [styles.help, { backgroundColor: t.card, borderColor: t.border, opacity: pressed ? 0.85 : 1 }]}>
-        <View style={[styles.helpIcon, { backgroundColor: Brand.mint }]}>
-          <Ionicons name="call-outline" size={20} color={Brand.leaf} />
+      <Pressable onPress={() => Linking.openURL('tel:1930')} style={({ pressed }) => [styles.help, { backgroundColor: Brand.mint, opacity: pressed ? 0.85 : 1 }]}>
+        <View style={[styles.helpIcon, { backgroundColor: Brand.leaf }]}>
+          <Ionicons name="call" size={19} color="#fff" />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ color: t.text, fontFamily: Font.bodyBold, fontSize: 15 }}>Lost money? Call 1930</Text>
-          <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 13, lineHeight: 18 }}>National cyber crime helpline. Report within hours to improve the chance of recovery.</Text>
+          <Text style={{ color: t.text, fontFamily: Font.body, fontSize: 13, lineHeight: 18 }}>National cyber crime helpline. Report within hours to improve the chance of recovery.</Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={t.textFaint} />
       </Pressable>
@@ -61,7 +54,8 @@ export default function Warnings() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 12 }}>
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
+      <Band title="Alerts" subtitle="Active scams, verified by our moderators." />
       <FlatList
         data={loading ? [] : alerts}
         keyExtractor={(a) => String(a.id)}
@@ -87,15 +81,14 @@ export default function Warnings() {
           );
         }}
         ListEmptyComponent={loading ? <Loading /> : <Empty icon="notifications-outline" title="No active alerts" body="Moderators post warnings here when a new scam starts spreading." />}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={Brand.ink} colors={[Brand.ink]} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={Brand.ink} colors={[Brand.deep]} />}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  big: { color: Brand.ink, fontFamily: Font.head, fontSize: 26, lineHeight: 32, letterSpacing: -0.5 },
-  help: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, padding: 14, borderRadius: Radius.xl, borderWidth: 1 },
+  help: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginTop: 16, padding: 14, borderRadius: Radius.xl },
   helpIcon: { width: 40, height: 40, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
   card: { flexDirection: 'row', marginHorizontal: 16, marginBottom: 10, borderRadius: Radius.xl, borderWidth: 1, overflow: 'hidden' },
   strip: { width: 4 },

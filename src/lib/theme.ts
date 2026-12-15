@@ -1,45 +1,47 @@
 /**
- * FraudAware design system: "Trusted ledger".
- * Calm and serious, like a banking or security app: a neutral ground, white panels with thin
- * borders, deep navy for text and actions, and red kept for real warnings only.
- * Light only (the brand forbids dark backgrounds).
+ * FraudAware design system: "Deep and clear".
+ * Pure white pages under a deep navy header. Colour is strong and has a job:
+ * navy for structure and actions, coral for reporting and the selected tab, red for danger.
  */
 export const Brand = {
-  ink: '#14213D',
-  mute: '#5B6478',
-  /** Warnings and losses: used sparingly. */
-  coral: '#C8442F',
-  coralDeep: '#B3261E',
-  /** Quiet tinted surfaces (kept near-neutral on purpose). */
-  sky: '#EEF2F8',
-  blush: '#FBEFEC',
-  butter: '#FAF4E4',
-  mint: '#E9F5EE',
-  leaf: '#1E7A4C',
-  berry: '#A4262C',
-  gold: '#8A6100',
+  /** Header band, main buttons, selected tab. */
+  deep: '#0B1F5C',
+  deepSoft: '#20367C',
+  onDeep: '#FFFFFF',
+  onDeepMuted: '#C3CDEE',
+  ink: '#0A1433',
+  mute: '#4C5675',
+  /** Brand coral: the Report button and selection marks. */
+  coral: '#D93B27',
+  coralDeep: '#C4161C',
+  sky: '#E8EDFC',
+  blush: '#FDE7E5',
+  butter: '#FFF0CC',
+  mint: '#DDF5E7',
+  leaf: '#08723D',
+  berry: '#B00F2A',
+  gold: '#865000',
   white: '#FFFFFF',
 };
 
 const palette = {
-  bg: '#F4F5F8',
+  bg: Brand.white,
   card: Brand.white,
-  surface: '#F9FAFC',
-  surface2: '#ECEFF4',
+  surface: '#F5F7FD',
+  surface2: '#EBEFF9',
   text: Brand.ink,
   textMuted: Brand.mute,
-  textFaint: '#8C93A3',
-  border: '#E2E6EE',
-  /** Main actions are navy: steady, not alarming. */
-  primary: Brand.ink,
+  textFaint: '#6F7893',
+  border: '#DCE2F0',
+  primary: Brand.deep,
   accent: Brand.coral,
-  link: '#2453C7',
+  link: '#1A45D1',
   danger: Brand.berry,
   safe: Brand.leaf,
   softSafe: Brand.mint,
   softWarn: Brand.butter,
   softDanger: Brand.blush,
-  overlay: 'rgba(20,33,61,0.45)',
+  overlay: 'rgba(10,20,51,0.55)',
 };
 
 export type Palette = typeof palette;
@@ -58,12 +60,18 @@ export const Font = {
   bodyBold: 'Inter_600SemiBold',
 };
 
-/** Category marks share one quiet surface; colour is not used to decorate. */
-export const Tints = [Brand.sky, Brand.sky, Brand.sky, Brand.sky];
+/** One deep colour per family of scams, so a type is recognisable at a glance. */
+export const Family = {
+  money: '#0B6B4F',
+  digital: '#1A45D1',
+  work: '#9A4A00',
+  people: '#7A1F6B',
+  other: '#3B4668',
+};
 
 /** Barely-there elevation; panels mostly rely on their border. */
 export const Lift = {
-  shadowColor: '#14213D',
+  shadowColor: '#0A1433',
   shadowOpacity: 0.04,
   shadowRadius: 6,
   shadowOffset: { width: 0, height: 2 },

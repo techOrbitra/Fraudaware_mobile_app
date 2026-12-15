@@ -1,31 +1,32 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IdentifierRow } from '@/components/identifier-row';
 import { PostRow } from '@/components/post-card';
-import { CategoryMark, Empty, Label, Loading, SectionTitle } from '@/components/ui';
+import { Band, Button, CategoryMark, Empty, Loading, SectionTitle, Stat } from '@/components/ui';
 import { api } from '@/lib/api';
-import { CATEGORIES, category } from '@/lib/format';
-import { Brand, Font, Radius, TAB_SPACE, useTheme } from '@/lib/theme';
-import type { Identifier, Post } from '@/lib/types';
+import { CATEGORIES, category, compact, rupees } from '@/lib/format';
+import { Brand, Family, Font, Radius, TAB_SPACE, useTheme } from '@/lib/theme';
+import type { Identifier, Post, Story } from '@/lib/types';
 
-const QUICK = ['UPI ID', 'Phone number', 'Website link', 'Job offer'];
-
-/** "Is this a scam?": check a number / UPI / link, then browse scam types as a bento grid. */
+/** Check a number, UPI ID or link, then learn about and browse the scam types. */
 export default function Check() {
   const t = useTheme();
-  const insets = useSafeAreaInsets();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<string | undefined>();
   const [posts, setPosts] = useState<Post[]>([]);
   const [matches, setMatches] = useState<Identifier[]>([]);
   const [top, setTop] = useState<Identifier[]>([]);
+  const [guides, setGuides] = useState<Story[]>([]);
+  const [stats, setStats] = useState<Awaited<ReturnType<typeof api.stats>> | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     api.checkTop().then((r) => setTop(r.identifiers)).catch(() => {});
+    api.stories().then((r) => setGuides(r.stories)).catch(() => {});
+    api.stats().then(setStats).catch(() => {});
   }, []);
 
   const query = q.trim();
@@ -60,50 +61,44 @@ export default function Check() {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: TAB_SPACE }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-        {/* Hero checker */}
-        <View style={styles.hero}>
-          <Label>Scam check</Label>
-          <Text style={styles.heroTitle}>Verify before you trust</Text>
-          <Text style={styles.heroBody}>Search a phone number, UPI ID, email or website against reports from the community.</Text>
-          <View style={[styles.search, { borderColor: t.border }]}>
-            <Ionicons name="search" size={20} color={Brand.mute} />
-            <TextInput
-              value={q}
-              onChangeText={setQ}
-              placeholder="e.g. 98765 43210 or name@okbank"
-              placeholderTextColor={t.textFaint}
-              style={styles.input}
-              returnKeyType="search"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-            {q.length > 0 && (
-              <Pressable onPress={() => { setQ(''); Keyboard.dismiss(); }} hitSlop={10} accessibilityLabel="Clear">
-                <Ionicons name="close-circle" size={20} color={Brand.mute} />
-              </Pressable>
-            )}
-          </View>
-          {!q && (
-            <View style={styles.quick}>
-              {QUICK.map((k) => (
-                <View key={k} style={[styles.quickChip, { borderColor: t.border }]}>
-                  <Text style={{ color: t.textMuted, fontFamily: Font.bodyMedium, fontSize: 12 }}>{k}</Text>
-                </View>
-              ))}
-            </View>
+      <Band title="Scam check" subtitle="Search community reports before you pay or reply.">
+        <View style={styles.search}>
+          <Ionicons name="search" size={19} color={Brand.deep} />
+          <TextInput
+            value={q}
+            onChangeText={setQ}
+            placeholder="Number, UPI ID, email or link"
+            placeholderTextColor={Brand.mute}
+            style={styles.input}
+            returnKeyType="search"
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          {q.length > 0 && (
+            <Pressable onPress={() => { setQ(''); Keyboard.dismiss(); }} hitSlop={10} accessibilityLabel="Clear">
+              <Ionicons name="close-circle" size={20} color={Brand.mute} />
+            </Pressable>
           )}
         </View>
-
+        {stats && !active && (
+          <View style={styles.stats}>
+            <Stat value={compact(stats.experiences)} label="Reports" />
+            {Number(stats.amount_reported) > 0 && <Stat value={rupees(stats.amount_reported)!} label="Reported lost" />}
+            <Stat value={String(cats.length)} label="Scam types" />
+            <Stat value={compact(stats.members)} label="Members" />
+          </View>
+        )}
+      </Band>
+      <ScrollView contentContainerStyle={{ paddingBottom: TAB_SPACE }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         {/* Verdict */}
         {query.length >= 3 && !loading && (
-          <View style={[styles.verdict, { backgroundColor: t.card, borderColor: matches.length ? Brand.coralDeep : Brand.leaf }]}>
+          <View style={[styles.verdict, { backgroundColor: matches.length ? Brand.blush : Brand.mint }]}>
             <Ionicons name={matches.length ? 'warning' : 'checkmark-circle'} size={26} color={matches.length ? Brand.coralDeep : Brand.leaf} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ color: matches.length ? Brand.coralDeep : Brand.leaf, fontFamily: Font.bodyBold, fontSize: 16 }}>
                 {matches.length ? `High risk: reported ${matches.reduce((n, m) => n + (m.reports || 1), 0)} times` : 'No reports found'}
               </Text>
-              <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 13, lineHeight: 19 }}>
+              <Text style={{ color: t.text, fontFamily: Font.body, fontSize: 13, lineHeight: 19 }}>
                 {matches.length ? 'People flagged this in their scam stories. Do not pay or share any code.' : 'That does not make it safe. Never share an OTP, PIN or password.'}
               </Text>
             </View>
@@ -116,6 +111,9 @@ export default function Check() {
         {active ? (
           <>
             <SectionTitle title={cat ? category(cat).label : 'Matching stories'} action={cat ? 'All types' : undefined} onAction={() => setCat(undefined)} />
+            {cat && guides.some((g) => g.category === cat) && (
+              <Button title="Read the scam guide" variant="secondary" icon="book-outline" onPress={() => router.push(`/story/${cat}`)} style={{ marginHorizontal: 16, marginBottom: 8 }} />
+            )}
             {loading ? <Loading /> : posts.length ? posts.map((p) => <PostRow key={p.id} post={p} />) : (
               <Empty icon="search-outline" title="Nothing found" body="Try another word, number or UPI ID." />
             )}
@@ -128,14 +126,35 @@ export default function Check() {
                 {top.slice(0, 4).map((i) => <IdentifierRow key={i.id} i={i} />)}
               </>
             )}
-            <SectionTitle title="Browse by scam type" />
+            {guides.length > 0 && (
+              <>
+                <SectionTitle title="Learn how scams work" />
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.guides}>
+                  {guides.map((g) => {
+                    const c = category(g.category);
+                    return (
+                      <Pressable
+                        key={g.category}
+                        onPress={() => router.push(`/story/${g.category}`)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Scam guide: ${c.label}`}
+                        style={({ pressed }) => [styles.guide, { backgroundColor: Family[c.family], opacity: pressed ? 0.85 : 1 }]}>
+                        <Ionicons name={c.icon} size={24} color="#fff" />
+                        <View style={{ gap: 4 }}>
+                          <Text style={styles.guideTitle} numberOfLines={3}>{c.label}</Text>
+                          <Text style={styles.guideMeta}>{g.stories} {g.stories === 1 ? 'report' : 'reports'}</Text>
+                        </View>
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
+              </>
+            )}
+            <SectionTitle title="All scam types" />
             <View style={styles.grid}>
               {cats.map(([id, c]) => (
-                <Pressable
-                  key={id}
-                  onPress={() => setCat(id)}
-                  style={({ pressed }) => [styles.gridItem, { backgroundColor: t.card, borderColor: t.border, opacity: pressed ? 0.85 : 1 }]}>
-                  <CategoryMark id={id} size={34} />
+                <Pressable key={id} onPress={() => setCat(id)} style={({ pressed }) => [styles.gridItem, { opacity: pressed ? 0.7 : 1 }]}>
+                  <CategoryMark id={id} size={48} />
                   <Text style={[styles.gridTitle, { color: t.text }]} numberOfLines={2}>{c.short}</Text>
                 </Pressable>
               ))}
@@ -148,15 +167,15 @@ export default function Check() {
 }
 
 const styles = StyleSheet.create({
-  hero: { marginHorizontal: 16, gap: 6, paddingBottom: 4 },
-  heroTitle: { color: Brand.ink, fontFamily: Font.head, fontSize: 24, lineHeight: 30, letterSpacing: -0.5 },
-  heroBody: { color: Brand.mute, fontFamily: Font.body, fontSize: 14, lineHeight: 20 },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', borderRadius: Radius.lg, borderWidth: 1, paddingHorizontal: 14, marginTop: 10 },
-  input: { flex: 1, color: Brand.ink, fontFamily: Font.body, fontSize: 15, paddingVertical: 13 },
-  quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
-  quickChip: { borderWidth: 1, paddingHorizontal: 9, paddingVertical: 4, borderRadius: Radius.sm },
-  verdict: { flexDirection: 'row', gap: 12, alignItems: 'center', marginHorizontal: 16, marginTop: 14, padding: 14, borderRadius: Radius.xl, borderWidth: 1, borderLeftWidth: 4 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8, paddingHorizontal: 16 },
-  gridItem: { width: '32%', minHeight: 92, borderRadius: Radius.xl, borderWidth: 1, padding: 10, gap: 8 },
-  gridTitle: { fontFamily: Font.bodyBold, fontSize: 12, lineHeight: 16 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: Brand.white, borderRadius: Radius.lg, paddingHorizontal: 14, marginTop: 12 },
+  input: { flex: 1, color: Brand.ink, fontFamily: Font.body, fontSize: 15, height: 46, paddingVertical: 0 },
+  stats: { flexDirection: 'row', gap: 12, marginTop: 16 },
+  verdict: { flexDirection: 'row', gap: 12, alignItems: 'center', marginHorizontal: 16, marginTop: 16, padding: 14, borderRadius: Radius.xl },
+  guides: { paddingHorizontal: 16, gap: 10 },
+  guide: { width: 148, height: 148, borderRadius: Radius.xl, padding: 14, justifyContent: 'space-between' },
+  guideTitle: { color: '#fff', fontFamily: Font.bodyBold, fontSize: 14, lineHeight: 19 },
+  guideMeta: { color: '#fff', fontFamily: Font.bodyMedium, fontSize: 12 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 18, paddingHorizontal: 8 },
+  gridItem: { width: '25%', alignItems: 'center', gap: 7, paddingHorizontal: 4 },
+  gridTitle: { fontFamily: Font.bodyMedium, fontSize: 12, lineHeight: 16, textAlign: 'center' },
 });

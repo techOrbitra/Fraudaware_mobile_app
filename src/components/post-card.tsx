@@ -95,7 +95,7 @@ export const PostCard = memo(function PostCard({ post, promoted, full, onDeleted
   const open = () => !full && router.push(`/post/${post.id}`);
 
   return (
-    <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border }]}>
+    <View style={[styles.card, { backgroundColor: t.card, borderColor: t.surface2 }]}>
       {/* Byline: who shared it, what kind of scam, when */}
       <View style={styles.top}>
         <Pressable onPress={() => router.push(`/user/${post.author.username}`)} hitSlop={6}>
@@ -139,7 +139,7 @@ export const PostCard = memo(function PostCard({ post, promoted, full, onDeleted
       </Pressable>
 
       {lost && (
-        <View style={[styles.facts, { borderColor: t.border }]}>
+        <View style={[styles.facts, { backgroundColor: t.surface }]}>
           <View style={{ flex: 1 }}>
             <Text style={styles.factLabel}>AMOUNT LOST</Text>
             <Text style={[styles.factValue, { color: Brand.coralDeep }]}>{lost}</Text>
@@ -217,15 +217,15 @@ export function PostRow({ post }: { post: Post }) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#fff', marginBottom: 8, borderTopWidth: 1, borderBottomWidth: 1, paddingHorizontal: 16, paddingVertical: 14 },
+  card: { borderBottomWidth: 8, paddingHorizontal: 16, paddingVertical: 14 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
   tags: { flexDirection: 'row', gap: 6, marginBottom: 8 },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.sm },
   tagText: { fontFamily: Font.bodyBold, fontSize: 11, letterSpacing: 0.2 },
   title: { fontFamily: Font.bodyBold, fontSize: 17, lineHeight: 23, letterSpacing: -0.2 },
   summary: { fontFamily: Font.body, fontSize: 14, lineHeight: 21, marginTop: 4 },
-  facts: { flexDirection: 'row', alignItems: 'center', marginTop: 12, borderWidth: 1, borderRadius: Radius.lg, paddingVertical: 10, paddingHorizontal: 12 },
-  factLabel: { color: '#8C93A3', fontFamily: Font.bodyBold, fontSize: 10, letterSpacing: 0.8 },
+  facts: { flexDirection: 'row', alignItems: 'center', marginTop: 12, borderRadius: Radius.lg, paddingVertical: 10, paddingHorizontal: 12 },
+  factLabel: { color: '#6F7893', fontFamily: Font.bodyBold, fontSize: 10, letterSpacing: 0.8 },
   factValue: { fontFamily: Font.head, fontSize: 16, marginTop: 2 },
   factDivider: { width: 1, alignSelf: 'stretch', marginHorizontal: 12 },
   ids: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },

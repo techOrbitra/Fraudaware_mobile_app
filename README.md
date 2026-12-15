@@ -2,22 +2,22 @@
 
 The FraudAware app for **Android** (first) and **iOS**: real scam stories shared by the community so others can spot scams in time. One codebase built with **Expo SDK 58 (React Native 0.88, TypeScript, Expo Router)**. It talks to the same Node API as the website (`Fraud_Aware/backend`).
 
-## Design: "Trusted ledger"
+## Design: "Deep and clear"
 
-Calm and serious, in the style of a banking or security app, so people trust what they read:
+Pure white pages under a deep navy header, with strong colours that each have a job:
 
-- Light only (brand rule): a neutral grey ground, white panels with thin borders, deep navy text and buttons. Red is used only for warnings and money lost.
-- Font: **Inter** throughout, with small uppercase labels for sections and figures.
-- Real numbers up front: a community summary (reports, amount reported lost, members), "amount lost / scam type" facts on each report, and report counts on flagged numbers.
-- Docked tab bar with labels (Home, Check, Report, Alerts, Profile); the Report button is the one filled control.
-- Line icons for the 19 scam types (no emoji), circular avatars, underlined tabs, 8 to 12 px corner radius.
+- Navy for the header, main buttons and the selected tab. Coral for the Report button, 1930 and selection marks. Crimson for danger.
+- The 19 scam types use one deep colour per family: green for money, blue for digital, amber-brown for work, plum for people, slate for other.
+- Home is for reports: only a search bar, one advisory line and the sort tabs sit above the first one. Scam guides and community figures live in Check.
+- Font: **Inter** throughout. Docked tab bar with labels.
+- Colours and families are defined in `src/lib/theme.ts`; the shared header is `Band` in `src/components/ui.tsx`.
 
 ## Screens
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | Community summary, latest moderator advisory, trending scam types (each opens a short scam guide), then reports sorted by Latest or Most helpful. Boosted stories are mixed in at slots 2, 6 and 10 like the web. |
-| **Check** | "Verify before you trust": search a number, UPI ID, email or link against community reports, with a clear risk verdict. Most reported this month, and a grid of the 19 scam types. |
+| **Home** | Search shortcut, one-line latest advisory, then reports straight away, sorted by Latest or Most helpful. Boosted stories are mixed in at slots 2, 6 and 10 like the web. |
+| **Check** | Search a number, UPI ID, email or link against community reports, with a clear risk verdict. Community figures, most reported this month, "Learn how scams work" guides, and all 19 scam types. |
 | **Report (centre)** | Report a scam in three steps: what happened (or record a voice note), evidence (screenshots/videos), scammer details (number, UPI ID, link, amount lost). Warns while typing if it sees card / Aadhaar / PAN / OTP. |
 | **Alerts** | Moderator alerts with a severity strip, plus a one-tap call to the 1930 helpline. |
 | **Profile** | Profile card, impact figures (marked helpful, faced the same scam, scammer details flagged, scams stopped in time), reports and reposts, saved, settings, log out. |

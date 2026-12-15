@@ -13,10 +13,11 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { mediaUrl } from '@/lib/api';
 import { category } from '@/lib/format';
-import { Brand, Font, Lift, Radius, useTheme } from '@/lib/theme';
+import { Brand, Family, Font, Lift, Radius, useTheme } from '@/lib/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -26,7 +27,7 @@ export function Icon({ name, size = 24, color, style }: { name: IconName; size?:
 }
 
 /** Square header button holding one icon. */
-export function IconButton({ name, onPress, color, label, tone = 'card' }: { name: IconName; onPress?: () => void; color?: string; label: string; tone?: 'card' | 'plain' }) {
+export function IconButton({ name, onPress, color, label, tone = 'card' }: { name: IconName; onPress?: () => void; color?: string; label: string; tone?: 'card' | 'plain' | 'deep' }) {
   const t = useTheme();
   return (
     <Pressable
@@ -37,9 +38,27 @@ export function IconButton({ name, onPress, color, label, tone = 'card' }: { nam
       style={({ pressed }) => [
         { width: 40, height: 40, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 },
         tone === 'card' && { backgroundColor: t.card, borderWidth: 1, borderColor: t.border },
+        tone === 'deep' && { backgroundColor: Brand.deepSoft },
       ]}>
-      <Ionicons name={name} size={20} color={color ?? t.text} />
+      <Ionicons name={name} size={20} color={color ?? (tone === 'deep' ? Brand.onDeep : t.text)} />
     </Pressable>
+  );
+}
+
+/** Deep navy header shared by every tab. */
+export function Band({ title, subtitle, right, children }: { title?: string; subtitle?: string; right?: ReactNode; children?: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ backgroundColor: Brand.deep, paddingTop: insets.top + 10, paddingBottom: 16, paddingHorizontal: 16 }}>
+      {title && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 }}>
+          <Text accessibilityRole="header" style={{ color: Brand.onDeep, fontFamily: Font.head, fontSize: 24, letterSpacing: -0.5 }}>{title}</Text>
+          {right}
+        </View>
+      )}
+      {subtitle && <Text style={{ color: Brand.onDeepMuted, fontFamily: Font.body, fontSize: 14, lineHeight: 20 }}>{subtitle}</Text>}
+      {children}
+    </View>
   );
 }
 
@@ -82,19 +101,18 @@ export function Avatar({ uri, name, size = 36 }: { uri?: string | null; name?: s
   const src = mediaUrl(uri);
   if (src) return <Image source={src} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: t.surface2 }} contentFit="cover" />;
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Brand.sky, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: Brand.ink, fontFamily: Font.headSemi, fontSize: size * 0.4 }}>{(name?.[0] ?? '?').toUpperCase()}</Text>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Brand.deep, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ color: Brand.onDeep, fontFamily: Font.headSemi, fontSize: size * 0.4 }}>{(name?.[0] ?? '?').toUpperCase()}</Text>
     </View>
   );
 }
 
-/** Square mark for a scam category: one line icon on a quiet surface. */
-export function CategoryMark({ id, size = 40, tone = 'default' }: { id?: string | null; size?: number; tone?: 'default' | 'alert' }) {
+/** Square mark for a scam category: a white icon on its family's deep colour. */
+export function CategoryMark({ id, size = 40 }: { id?: string | null; size?: number }) {
   const c = category(id);
-  const alert = tone === 'alert';
   return (
-    <View style={{ width: size, height: size, borderRadius: Radius.lg, backgroundColor: alert ? Brand.blush : Brand.sky, alignItems: 'center', justifyContent: 'center' }}>
-      <Ionicons name={c.icon} size={Math.round(size * 0.5)} color={alert ? Brand.coralDeep : Brand.ink} />
+    <View style={{ width: size, height: size, borderRadius: Radius.lg, backgroundColor: Family[c.family], alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name={c.icon} size={Math.round(size * 0.5)} color="#FFFFFF" />
     </View>
   );
 }
@@ -111,13 +129,12 @@ export function Card({ children, style, onPress, tint }: { children: ReactNode; 
   );
 }
 
-/** A number with a label under it, for summaries. */
-export function Stat({ value, label, color }: { value: string; label: string; color?: string }) {
-  const t = useTheme();
+/** A number with a label under it, for use on the deep header. */
+export function Stat({ value, label }: { value: string; label: string }) {
   return (
     <View style={{ flex: 1, gap: 2 }}>
-      <Text style={{ color: color ?? t.text, fontFamily: Font.head, fontSize: 20, letterSpacing: -0.4 }} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
-      <Text style={{ color: t.textMuted, fontFamily: Font.bodyMedium, fontSize: 12 }} numberOfLines={1}>{label}</Text>
+      <Text style={{ color: Brand.onDeep, fontFamily: Font.head, fontSize: 20, letterSpacing: -0.4 }} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+      <Text style={{ color: Brand.onDeepMuted, fontFamily: Font.bodyMedium, fontSize: 12 }} numberOfLines={1}>{label}</Text>
     </View>
   );
 }
@@ -139,13 +156,13 @@ export function Button({ title, onPress, loading, disabled, variant = 'primary',
   onPress?: () => void;
   loading?: boolean;
   disabled?: boolean;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'accent';
   icon?: IconName;
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
-  const bg = variant === 'primary' ? t.primary : variant === 'danger' ? Brand.coralDeep : variant === 'secondary' ? t.card : 'transparent';
-  const fg = variant === 'primary' || variant === 'danger' ? '#FFFFFF' : variant === 'ghost' ? t.link : t.text;
+  const bg = variant === 'primary' ? t.primary : variant === 'accent' ? Brand.coral : variant === 'danger' ? Brand.coralDeep : variant === 'secondary' ? t.card : 'transparent';
+  const fg = variant === 'primary' || variant === 'danger' || variant === 'accent' ? '#FFFFFF' : variant === 'ghost' ? t.link : t.text;
   return (
     <Pressable
       onPress={onPress}
@@ -188,7 +205,7 @@ export function Segmented<K extends string>({ options, value, onChange }: { opti
       {options.map((o) => {
         const on = o.key === value;
         return (
-          <Pressable key={o.key} onPress={() => onChange(o.key)} style={[styles.segmentItem, { borderBottomColor: on ? t.text : 'transparent' }]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+          <Pressable key={o.key} onPress={() => onChange(o.key)} style={[styles.segmentItem, { borderBottomColor: on ? Brand.coral : 'transparent' }]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
             <Text style={{ color: on ? t.text : t.textMuted, fontFamily: on ? Font.bodyBold : Font.bodyMedium, fontSize: 14 }}>{o.label}</Text>
           </Pressable>
         );
@@ -239,6 +256,6 @@ const styles = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: Radius.sm, alignSelf: 'flex-start' },
   field: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: Radius.lg, borderWidth: 1, paddingHorizontal: 14 },
   segment: { flexDirection: 'row', borderBottomWidth: 1, gap: 22 },
-  segmentItem: { paddingVertical: 11, borderBottomWidth: 2, marginBottom: -1 },
+  segmentItem: { paddingVertical: 11, borderBottomWidth: 3, marginBottom: -1 },
   section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, marginTop: 24, marginBottom: 10 },
 });

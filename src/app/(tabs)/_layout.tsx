@@ -37,9 +37,9 @@ function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
                 <Ionicons name="add" size={22} color="#fff" />
               </View>
             ) : (
-              <Ionicons name={focused ? tab.on : tab.off} size={22} color={focused ? Brand.ink : t.textFaint} />
+              <Ionicons name={focused ? tab.on : tab.off} size={22} color={focused ? Brand.deep : t.textFaint} />
             )}
-            <Text style={{ fontFamily: focused ? Font.bodyBold : Font.bodyMedium, fontSize: 11, color: focused || report ? Brand.ink : t.textFaint }}>{tab.label}</Text>
+            <Text style={{ fontFamily: focused ? Font.bodyBold : Font.bodyMedium, fontSize: 11, color: focused || report ? Brand.deep : t.textFaint }}>{tab.label}</Text>
           </Pressable>
         );
       })}
@@ -62,5 +62,5 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', borderTopWidth: 1, paddingTop: 8 },
   item: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 3, height: 50 },
-  report: { width: 40, height: 28, borderRadius: Radius.md, backgroundColor: Brand.ink, alignItems: 'center', justifyContent: 'center' },
+  report: { width: 46, height: 30, borderRadius: Radius.md, backgroundColor: Brand.coral, alignItems: 'center', justifyContent: 'center' },
 });

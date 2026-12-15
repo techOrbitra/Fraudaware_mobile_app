@@ -60,7 +60,7 @@ export default function LessonDeck() {
           <>
             <Text style={styles.big}>How to recognise it</Text>
             {s.flags.slice(0, 5).map((f, i) => (
-              <View key={f} style={[styles.flag, i > 0 && { borderTopWidth: 1, borderTopColor: '#E2E6EE' }]}>
+              <View key={f} style={[styles.flag, i > 0 && { borderTopWidth: 1, borderTopColor: '#DCE2F0' }]}>
                 <Ionicons name="alert-circle-outline" size={18} color={Brand.coralDeep} />
                 <Text style={styles.flagText}>{f}</Text>
               </View>
@@ -123,14 +123,14 @@ export default function LessonDeck() {
   const last = index === count - 1;
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#F4F5F8', paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }}>
+    <View style={{ flex: 1, backgroundColor: Brand.deep, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }}>
       <View style={styles.head}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
           <View style={styles.badge}>
             <Ionicons name="book-outline" size={14} color={Brand.ink} />
             <Text style={{ color: Brand.ink, fontFamily: Font.bodyBold, fontSize: 13 }}>Scam guide</Text>
           </View>
-          {count > 0 && <Text style={{ color: Brand.mute, fontFamily: Font.bodyMedium }}>{index + 1} of {count}</Text>}
+          {count > 0 && <Text style={{ color: Brand.onDeepMuted, fontFamily: Font.bodyMedium }}>{index + 1} of {count}</Text>}
         </View>
         <Pressable onPress={close} hitSlop={12} style={styles.close} accessibilityLabel="Close lesson">
           <Ionicons name="close" size={22} color={Brand.ink} />
@@ -138,12 +138,12 @@ export default function LessonDeck() {
       </View>
 
       {!data ? (
-        <ActivityIndicator color={Brand.ink} style={{ flex: 1 }} />
+        <ActivityIndicator color={Brand.onDeep} style={{ flex: 1 }} />
       ) : (
         <>
           <View style={styles.dots}>
             {lessons.map((l, i) => (
-              <View key={l.key} style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: i <= index ? Brand.ink : '#DCE0E8' }} />
+              <View key={l.key} style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: i <= index ? Brand.onDeep : Brand.deepSoft }} />
             ))}
           </View>
           <View style={{ flexShrink: 1, marginHorizontal: 16 }}>
@@ -160,7 +160,7 @@ export default function LessonDeck() {
               <Button title="Back" variant="secondary" icon="arrow-back" onPress={() => setIndex(index - 1)} style={{ flex: 1 }} />
             ) : null}
             {lesson?.cta && <Button title={lesson.cta.label} variant="secondary" onPress={lesson.cta.onPress} style={{ flex: 1.4 }} />}
-            <Button title={last ? 'Done' : 'Next'} icon={last ? 'checkmark' : 'arrow-forward'} onPress={() => (last ? close() : setIndex(index + 1))} style={{ flex: 1 }} />
+            <Button variant="accent" title={last ? 'Done' : 'Next'} icon={last ? 'checkmark' : 'arrow-forward'} onPress={() => (last ? close() : setIndex(index + 1))} style={{ flex: 1 }} />
           </View>
         </>
       )}
@@ -170,18 +170,18 @@ export default function LessonDeck() {
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginBottom: 12 },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E2E6EE', paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.md },
-  close: { width: 40, height: 40, borderRadius: Radius.lg, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E2E6EE', alignItems: 'center', justifyContent: 'center' },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#fff', borderWidth: 1, borderColor: '#DCE2F0', paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.md },
+  close: { width: 40, height: 40, borderRadius: Radius.lg, backgroundColor: '#fff', borderWidth: 1, borderColor: '#DCE2F0', alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row', gap: 4, paddingHorizontal: 16, marginBottom: 14 },
-  card: { flexShrink: 1, backgroundColor: '#fff', borderRadius: Radius.xl, borderWidth: 1, borderColor: '#E2E6EE', overflow: 'hidden' },
+  card: { flexShrink: 1, backgroundColor: '#fff', borderRadius: Radius.xl, borderWidth: 1, borderColor: '#DCE2F0', overflow: 'hidden' },
   kicker: { color: Brand.mute, fontFamily: Font.bodyBold, fontSize: 11, letterSpacing: 0.8, textTransform: 'uppercase' },
   big: { color: Brand.ink, fontFamily: Font.head, fontSize: 22, lineHeight: 28, letterSpacing: -0.4 },
   body: { color: Brand.mute, fontFamily: Font.body, fontSize: 15, lineHeight: 23 },
-  stat: { alignSelf: 'stretch', padding: 14, borderRadius: Radius.lg, borderWidth: 1, borderColor: '#E2E6EE', gap: 2 },
-  statLabel: { color: '#8C93A3', fontFamily: Font.bodyBold, fontSize: 10, letterSpacing: 0.8 },
+  stat: { alignSelf: 'stretch', padding: 14, borderRadius: Radius.lg, borderWidth: 1, borderColor: '#DCE2F0', gap: 2 },
+  statLabel: { color: '#6F7893', fontFamily: Font.bodyBold, fontSize: 10, letterSpacing: 0.8 },
   flag: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', paddingVertical: 12 },
   flagText: { color: Brand.ink, fontFamily: Font.body, fontSize: 15, lineHeight: 22, flex: 1 },
-  channel: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radius.md, borderWidth: 1, borderColor: '#E2E6EE', backgroundColor: '#F9FAFC' },
+  channel: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radius.md, borderWidth: 1, borderColor: '#DCE2F0', backgroundColor: '#F5F7FD' },
   tip: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   nav: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, marginTop: 16 },
 });

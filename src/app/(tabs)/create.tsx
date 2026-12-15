@@ -12,10 +12,9 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSheet } from '@/components/sheet';
-import { Button, Empty, Label } from '@/components/ui';
+import { Band, Button, Empty } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { IDENTIFIER_LABELS } from '@/lib/format';
@@ -53,7 +52,6 @@ function Step({ n, title, hint, children }: { n: number; title: string; hint?: s
 
 export default function Create() {
   const t = useTheme();
-  const insets = useSafeAreaInsets();
   const sheet = useSheet();
   const { user } = useAuth();
   const [title, setTitle] = useState('');
@@ -68,7 +66,8 @@ export default function Create() {
 
   if (!user) {
     return (
-      <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top, justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: t.bg }}>
+        <Band title="Report a scam" />
         <Empty icon="document-text-outline" title="Sign in to report a scam" body="Your report helps others recognise the same scam. Your email and phone number are never shown." action={<Button title="Sign in" onPress={() => router.push('/login')} style={{ marginTop: 8, alignSelf: 'stretch' }} />} />
       </View>
     );
@@ -141,15 +140,8 @@ export default function Create() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: TAB_SPACE }} keyboardShouldPersistTaps="handled">
-        <View style={styles.head}>
-          <View style={{ flex: 1 }}>
-            <Label>New report</Label>
-            <Text style={styles.big}>Report a scam</Text>
-            <Text style={{ color: t.textMuted, fontFamily: Font.body, fontSize: 14, lineHeight: 20 }}>Your report helps others recognise the same scam before they lose money. It takes about two minutes.</Text>
-          </View>
-        </View>
-
+      <Band title="Report a scam" subtitle="Help others spot it before they lose money. Takes about two minutes." />
+      <ScrollView contentContainerStyle={{ paddingTop: 16, paddingBottom: TAB_SPACE }} keyboardShouldPersistTaps="handled">
         <Step n={1} title="What happened" hint="A clear headline, then the details in your own words.">
           <TextInput value={title} onChangeText={setTitle} placeholder="e.g. Fake electricity bill SMS" placeholderTextColor={t.textFaint} maxLength={160} style={[styles.input, styles.titleInput]} />
           <TextInput
@@ -240,19 +232,17 @@ export default function Create() {
             Lost money? Call <Text style={{ fontFamily: Font.bodyBold }}>1930</Text> right away or report at cybercrime.gov.in.
           </Text>
         </View>
-        <Button title={posting ? 'Submitting…' : 'Submit report'} onPress={submit} disabled={!canPost} loading={posting} style={{ marginHorizontal: 16, marginTop: 16 }} />
+        <Button variant="accent" title={posting ? 'Submitting…' : 'Submit report'} onPress={submit} disabled={!canPost} loading={posting} style={{ marginHorizontal: 16, marginTop: 16 }} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  head: { paddingHorizontal: 16, paddingBottom: 14 },
-  big: { color: Brand.ink, fontFamily: Font.head, fontSize: 26, lineHeight: 32, letterSpacing: -0.5, marginTop: 4, marginBottom: 2 },
   step: { marginHorizontal: 16, marginBottom: 10, padding: 16, borderRadius: Radius.xl, borderWidth: 1, gap: 12 },
   stepHead: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   stepNum: { width: 24, height: 24, borderRadius: 12, backgroundColor: Brand.ink, alignItems: 'center', justifyContent: 'center' },
-  input: { backgroundColor: '#F9FAFC', borderWidth: 1, borderColor: '#E2E6EE', borderRadius: Radius.lg, paddingHorizontal: 14, paddingVertical: 12, color: Brand.ink, fontFamily: Font.body, fontSize: 15, lineHeight: 22 },
+  input: { backgroundColor: '#F5F7FD', borderWidth: 1, borderColor: '#DCE2F0', borderRadius: Radius.lg, paddingHorizontal: 14, paddingVertical: 12, color: Brand.ink, fontFamily: Font.body, fontSize: 15, lineHeight: 22 },
   titleInput: { fontFamily: Font.bodyBold, fontSize: 16 },
   voice: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: Radius.lg, borderWidth: 1 },
   mic: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },

@@ -96,7 +96,7 @@ export function VoicePlayer({ media }: { media: Media }) {
   };
 
   return (
-    <View style={[styles.voice, { backgroundColor: '#F9FAFC', borderWidth: 1, borderColor: '#E2E6EE' }]}>
+    <View style={[styles.voice, { backgroundColor: '#F5F7FD', borderWidth: 1, borderColor: '#DCE2F0' }]}>
       <Pressable onPress={toggle} style={[styles.play, { backgroundColor: Brand.ink }]} accessibilityLabel={status.playing ? 'Pause voice note' : 'Play voice note'}>
         <Ionicons name={status.playing ? 'pause' : 'play'} size={20} color="#fff" style={{ marginLeft: status.playing ? 0 : 2 }} />
       </Pressable>

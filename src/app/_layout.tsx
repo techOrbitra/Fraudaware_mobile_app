@@ -8,7 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SheetProvider } from '@/components/sheet';
 import { AuthProvider, useAuth } from '@/lib/auth';
-import { Font, useTheme } from '@/lib/theme';
+import { Brand, Font, useTheme } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -22,26 +22,26 @@ function RootStack({ fontsReady }: { fontsReady: boolean }) {
 
   return (
     <ThemeProvider value={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: t.bg, card: t.bg, text: t.text, border: t.border, primary: t.primary } }}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <Stack
         screenOptions={{
           headerShadowVisible: false,
-          headerStyle: { backgroundColor: t.bg },
-          headerTintColor: t.text,
+          headerStyle: { backgroundColor: Brand.deep },
+          headerTintColor: Brand.onDeep,
           headerTitleStyle: { fontFamily: Font.headSemi, fontSize: 17 },
           headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: t.bg },
         }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="login" options={{ title: '', presentation: 'modal' }} />
-        <Stack.Screen name="register" options={{ title: 'Join FraudAware' }} />
-        <Stack.Screen name="post/[id]" options={{ title: 'Story' }} />
-        <Stack.Screen name="comments/[id]" options={{ title: 'Replies', presentation: 'formSheet', sheetAllowedDetents: [0.75, 1], sheetGrabberVisible: true, sheetCornerRadius: 28 }} />
-        <Stack.Screen name="user/[username]" options={{ title: '' }} />
+        <Stack.Screen name="login" options={{ title: 'Sign in', presentation: 'modal' }} />
+        <Stack.Screen name="register" options={{ title: 'Create account' }} />
+        <Stack.Screen name="post/[id]" options={{ title: 'Report' }} />
+        <Stack.Screen name="comments/[id]" options={{ title: 'Replies', headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text, presentation: 'formSheet', sheetAllowedDetents: [0.75, 1], sheetGrabberVisible: true, sheetCornerRadius: 28 }} />
+        <Stack.Screen name="user/[username]" options={{ title: 'Member' }} />
         <Stack.Screen name="check/[id]" options={{ title: 'Scam check' }} />
         <Stack.Screen name="story/[category]" options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="saved" options={{ title: 'Saved' }} />
-        <Stack.Screen name="server" options={{ title: '' }} />
+        <Stack.Screen name="server" options={{ title: 'Server' }} />
       </Stack>
     </ThemeProvider>
   );

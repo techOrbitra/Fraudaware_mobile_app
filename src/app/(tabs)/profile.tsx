@@ -1,22 +1,21 @@
 import { router } from 'expo-router';
-import { Alert, Linking, Share, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Alert, Linking, Share, View } from 'react-native';
 
 import { ProfileButton, ProfileView } from '@/components/profile-view';
 import { useSheet } from '@/components/sheet';
-import { Button, Empty, IconButton } from '@/components/ui';
+import { Band, Button, Empty, IconButton } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { Brand, Font, TAB_SPACE, useTheme } from '@/lib/theme';
+import { TAB_SPACE, useTheme } from '@/lib/theme';
 
 export default function Me() {
   const t = useTheme();
-  const insets = useSafeAreaInsets();
   const sheet = useSheet();
   const { user, signOut } = useAuth();
 
   if (!user) {
     return (
-      <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top, justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: t.bg }}>
+        <Band title="Profile" />
         <Empty
           icon="person-circle-outline"
           title="Join FraudAware"
@@ -47,19 +46,13 @@ export default function Me() {
       ],
     });
 
-  const topBar = (
-    <View style={styles.bar}>
-      <Text style={{ color: Brand.ink, fontFamily: Font.head, fontSize: 26, letterSpacing: -0.5 }}>Profile</Text>
-      <IconButton name="settings-outline" label="Settings" onPress={menu} />
-    </View>
-  );
-
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 6 }}>
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
+      <Band title="Profile" right={<IconButton tone="deep" name="settings-outline" label="Settings" onPress={menu} />} />
       <ProfileView
         key={user.username}
         username={user.username}
-        topBar={topBar}
+        topBar={<View style={{ height: 16 }} />}
         bottomSpace={TAB_SPACE}
         isMe
         actions={
@@ -72,7 +65,3 @@ export default function Me() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 12 },
-});

@@ -68,7 +68,7 @@ export default function Comments() {
       <View style={[styles.quick, { borderTopColor: t.border }]}>
         {QUICK.map((e) => (
           <Pressable key={e} onPress={() => setBody((b) => (b ? b + ' ' : '') + e)} hitSlop={6}>
-            <Text style={{ fontSize: 13, color: Brand.ink, fontFamily: Font.bodyMedium, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E2E6EE', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, overflow: 'hidden' }}>{e}</Text>
+            <Text style={{ fontSize: 13, color: Brand.ink, fontFamily: Font.bodyMedium, backgroundColor: '#fff', borderWidth: 1, borderColor: '#DCE2F0', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, overflow: 'hidden' }}>{e}</Text>
           </Pressable>
         ))}
       </View>
